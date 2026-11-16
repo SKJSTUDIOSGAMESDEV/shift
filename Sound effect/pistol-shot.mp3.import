@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cc1x8eoyjq8a"
+path="res://.godot/imported/pistol-shot.mp3-9d910554044208fec9768a3323d48e30.mp3str"
+
+[deps]
+
+source_file="res://Sound effect/pistol-shot.mp3"
+dest_files=["res://.godot/imported/pistol-shot.mp3-9d910554044208fec9768a3323d48e30.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

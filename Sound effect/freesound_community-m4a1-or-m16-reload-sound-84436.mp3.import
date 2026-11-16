@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://d2swvnd86wcta"
+path="res://.godot/imported/freesound_community-m4a1-or-m16-reload-sound-84436.mp3-bdb0abf51c2488c747d76f37b425ad10.mp3str"
+
+[deps]
+
+source_file="res://Sound effect/freesound_community-m4a1-or-m16-reload-sound-84436.mp3"
+dest_files=["res://.godot/imported/freesound_community-m4a1-or-m16-reload-sound-84436.mp3-bdb0abf51c2488c747d76f37b425ad10.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

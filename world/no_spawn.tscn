@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://dumsm0kmpmkt4"]
+
+[node name="no_spawn" type="Area3D" unique_id=234207021 groups=["no_spawn"]]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://by0hklshcm4kl"
+path="res://.godot/imported/throtal.mp3-97c230f82ef23e32a1eacdb1c73aaaf3.mp3str"
+
+[deps]
+
+source_file="res://Sound effect/throtal.mp3"
+dest_files=["res://.godot/imported/throtal.mp3-97c230f82ef23e32a1eacdb1c73aaaf3.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

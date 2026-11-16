@@ -1,0 +1,453 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://bv0ts0yx5rt2m"
+path="res://.godot/imported/van.gltf-3fdda1850695b5ac874db68b73eb9b7c.scn"
+
+[deps]
+
+source_file="res://VAN/van.gltf"
+dest_files=["res://.godot/imported/van.gltf-3fdda1850695b5ac874db68b73eb9b7c.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"meshes": {
+"van_mesh": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh.res",
+"save_to_file/path": "uid://c8jig0b0i7r5f"
+},
+"van_mesh10": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh10.res",
+"save_to_file/path": "uid://6mpjuu0k8dh0"
+},
+"van_mesh11": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh11.res",
+"save_to_file/path": "uid://gen7ijndbh5w"
+},
+"van_mesh12": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh12.res",
+"save_to_file/path": "uid://bl2fppro6q5kp"
+},
+"van_mesh13": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh13.res",
+"save_to_file/path": "uid://c6hqv73aj73ca"
+},
+"van_mesh14": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh14.res",
+"save_to_file/path": "uid://ccl4cs6n5g1sv"
+},
+"van_mesh15": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh15.res",
+"save_to_file/path": "uid://mmbuewrm5epd"
+},
+"van_mesh16": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh16.res",
+"save_to_file/path": "uid://dpgaeynb5gvwl"
+},
+"van_mesh17": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh17.res",
+"save_to_file/path": "uid://c1xd2cc8o8mej"
+},
+"van_mesh18": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh18.res",
+"save_to_file/path": "uid://56b4iah5ma6o"
+},
+"van_mesh19": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh19.res",
+"save_to_file/path": "uid://bduwid7rxl0ib"
+},
+"van_mesh2": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh2.res",
+"save_to_file/path": "uid://cqqs6rk4o06sf"
+},
+"van_mesh20": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh20.res",
+"save_to_file/path": "uid://cou2g3dsja35e"
+},
+"van_mesh21": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh21.res",
+"save_to_file/path": "uid://bijphyy2b4ke7"
+},
+"van_mesh22": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh22.res",
+"save_to_file/path": "uid://c4fw1l5dtmg14"
+},
+"van_mesh23": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh23.res",
+"save_to_file/path": "uid://csrekgpw8jy5t"
+},
+"van_mesh24": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh24.res",
+"save_to_file/path": "uid://vgg4na61llys"
+},
+"van_mesh25": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh25.res",
+"save_to_file/path": "uid://b06li7u1fxrx2"
+},
+"van_mesh26": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh26.res",
+"save_to_file/path": "uid://k58hu4jjmw67"
+},
+"van_mesh27": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh27.res",
+"save_to_file/path": "uid://cxitvengqed1i"
+},
+"van_mesh28": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh28.res",
+"save_to_file/path": "uid://cqsew81k57ris"
+},
+"van_mesh29": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh29.res",
+"save_to_file/path": "uid://dxacgw3aapl6y"
+},
+"van_mesh3": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh3.res",
+"save_to_file/path": "uid://bcd05t4trna55"
+},
+"van_mesh30": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh30.res",
+"save_to_file/path": "uid://rlod8uy5cw78"
+},
+"van_mesh31": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh31.res",
+"save_to_file/path": "uid://c4r23g66lh1bk"
+},
+"van_mesh32": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh32.res",
+"save_to_file/path": "uid://dh7kdlyvp218m"
+},
+"van_mesh33": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh33.res",
+"save_to_file/path": "uid://nk6ynn067a80"
+},
+"van_mesh34": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh34.res",
+"save_to_file/path": "uid://ccadco4f5k21y"
+},
+"van_mesh35": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh35.res",
+"save_to_file/path": "uid://bw441enayuqek"
+},
+"van_mesh4": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh4.res",
+"save_to_file/path": "uid://duuvk3f2a8txy"
+},
+"van_mesh5": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh5.res",
+"save_to_file/path": "uid://b1xqfuswl4pyd"
+},
+"van_mesh6": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh6.res",
+"save_to_file/path": "uid://hrrtrsgu21qe"
+},
+"van_mesh7": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh7.res",
+"save_to_file/path": "uid://djgwe7a883ash"
+},
+"van_mesh8": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh8.res",
+"save_to_file/path": "uid://fgfutq3l3yvl"
+},
+"van_mesh9": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://VAN/ghost_mesh/van_mesh9.res",
+"save_to_file/path": "uid://cp5xlqoiw6f66"
+}
+},
+"nodes": {
+"PATH:Van/ARCH_FLARES": {
+"generate/physics": true,
+"physics/body_type": 1
+},
+"PATH:Van/BODY": {
+"generate/physics": true,
+"physics/body_type": 1
+},
+"PATH:Van/BUMPER_F": {
+"generate/physics": true,
+"physics/body_type": 1
+},
+"PATH:Van/BUMPER_R": {
+"generate/physics": true,
+"physics/body_type": 1
+},
+"PATH:Van/DETAILS": {
+"generate/physics": true,
+"physics/body_type": 1
+},
+"PATH:Van/DOOR_FL": {
+"generate/physics": true,
+"physics/body_type": 1
+},
+"PATH:Van/DOOR_FR": {
+"generate/physics": true,
+"physics/body_type": 1
+},
+"PATH:Van/DOOR_RL": {
+"generate/physics": true,
+"physics/body_type": 1
+},
+"PATH:Van/DOOR_RR": {
+"generate/physics": true,
+"physics/body_type": 1
+},
+"PATH:Van/DOOR_SLIDE": {
+"generate/physics": true,
+"physics/body_type": 1
+},
+"PATH:Van/FRONT_FASCIA": {
+"generate/physics": true,
+"physics/body_type": 1
+},
+"PATH:Van/GLASS_WS": {
+"generate/physics": true,
+"physics/body_type": 1
+},
+"PATH:Van/INTERIOR": {
+"generate/physics": true,
+"physics/body_type": 1
+},
+"PATH:Van/STEERING": {
+"node/node_type": "Node3D"
+},
+"PATH:Van/STEERING/STEERING": {
+"generate/physics": true,
+"physics/body_type": 1
+},
+"PATH:Van/TAILLIGHTS": {
+"generate/physics": true,
+"physics/body_type": 1
+},
+"PATH:Van/WHEELHOUSE": {
+"generate/physics": true,
+"physics/body_type": 1
+},
+"PATH:Van/WHEEL_FL": {
+"generate/physics": true,
+"physics/body_type": 1
+},
+"PATH:Van/WHEEL_FR": {
+"generate/physics": true,
+"physics/body_type": 1
+},
+"PATH:Van/WHEEL_RL": {
+"generate/physics": true,
+"physics/body_type": 1
+},
+"PATH:Van/WHEEL_RR": {
+"generate/physics": true,
+"physics/body_type": 1
+},
+"PATH:Van/WS_FRAME": {
+"generate/physics": true,
+"physics/body_type": 1
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1
