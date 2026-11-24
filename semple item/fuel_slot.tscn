@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bp24tv3mwpt8l"]
+
+[ext_resource type="Script" uid="uid://b5a4mpu0q0b8h" path="res://semple item/fuel_slot.gd" id="1_h4c60"]
+
+[node name="FuelSlot" type="Node3D" unique_id=1840485394]
+script = ExtResource("1_h4c60")

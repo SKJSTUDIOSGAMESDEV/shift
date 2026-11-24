@@ -1,0 +1,38 @@
+RETRO SPUD VEHICLES - Asset Licence (v1.0)
+Copyright (c) 2026 Retro Spud. All rights reserved except as granted below.
+
+By downloading or purchasing this asset pack you ("the Licensee") are granted a perpetual, worldwide,
+non-exclusive, non-transferable, royalty-free licence to use the models, textures and other files in this pack
+("the Assets") under the following terms.
+
+YOU MAY
+1. Use the Assets in unlimited commercial and non-commercial projects: video games, apps, software, films,
+   videos, animations, streams, advertisements, renders and printed material.
+2. Modify, recolour, retexture, combine, kitbash and adapt the Assets, and use the modified versions under this
+   same licence.
+3. Distribute the Assets as part of a compiled/packaged end product (for example inside a game build), provided
+   the Assets are not made available in a form that allows them to be easily extracted and reused as stand-alone
+   assets (ordinary engine data files are fine).
+4. Use the Assets in client work, provided the client's end product is covered by the terms above.
+
+YOU MAY NOT
+1. Resell, sublicense, share, give away or redistribute the Assets or modified versions of them on their own or as
+   part of another asset pack, template, asset store listing, model library or similar collection, whether free or
+   paid.
+2. Sell or distribute the Assets (or modified versions) as NFTs or other tokenised digital items, or include them
+   in datasets that are sold, licensed or distributed for training machine-learning / AI models.
+3. Claim the Assets (or trivially modified versions) as your own original artwork, or register them as a trademark
+   or design.
+4. Use the Assets in any way that is unlawful.
+
+ATTRIBUTION
+Attribution is appreciated but not required. If you would like to credit: "Vehicle models: Retro Spud".
+
+DISCLAIMER
+The Assets are fictional, generic designs and are not affiliated with or endorsed by any manufacturer. Any
+resemblance of names to real products is descriptive only. THE ASSETS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY
+ARISING FROM THE USE OF THE ASSETS.
+
+This licence applies to each individual purchaser. Team licences: every team member who works with the Assets
+directly should hold a copy, or contact the author.

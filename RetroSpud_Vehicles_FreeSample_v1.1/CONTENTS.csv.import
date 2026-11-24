@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bbqcn0cpfk2q8"
+
+[deps]
+
+files=["res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.label.translation", "res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.length.translation", "res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.width.translation", "res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.height.translation", "res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.triangles.translation", "res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.texture.translation", "res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.meshes.translation", "res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.materials.translation", "res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.light.translation", "res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.paint.translation", "res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.second.translation", "res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.rim.translation", "res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.joints.translation"]
+
+source_file="res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.csv"
+dest_files=["res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.label.translation", "res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.length.translation", "res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.width.translation", "res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.height.translation", "res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.triangles.translation", "res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.texture.translation", "res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.meshes.translation", "res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.materials.translation", "res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.light.translation", "res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.paint.translation", "res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.second.translation", "res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.rim.translation", "res://RetroSpud_Vehicles_FreeSample_v1.1/CONTENTS.joints.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

@@ -4,7 +4,6 @@
 [ext_resource type="Texture2D" uid="uid://c74uokd363hv" path="res://VAN/van_M_KVR_Parts_Clean__29.png" id="2_g7qee"]
 [ext_resource type="Texture2D" uid="uid://bpdp1o5w748cl" path="res://VAN/van_M_KVR_Glass_Clean__28.png" id="3_y8wno"]
 [ext_resource type="Texture2D" uid="uid://c03pj6eorwbi4" path="res://VAN/van_M_KVR_Parts_Clean__27.png" id="4_6gdgl"]
-[ext_resource type="Texture2D" uid="uid://bx6q8or6d8gv8" path="res://VAN/van_M_KVR_Parts_Clean__26.png" id="5_beo3s"]
 [ext_resource type="Texture2D" uid="uid://yelye6le6hvf" path="res://VAN/van_M_KVR_Body_C1_Cream_Clean__25.png" id="6_njugi"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qg4b4"]
@@ -50,6 +49,7 @@ shadow_mesh = SubResource("ArrayMesh_sjnj3")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tdl0q"]
 resource_name = "material_28"
+blend_mode = 1
 cull_mode = 2
 albedo_texture = ExtResource("3_y8wno")
 roughness = 0.0
@@ -130,45 +130,6 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_aajyu")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dusgw"]
-resource_name = "material_26"
-cull_mode = 2
-albedo_texture = ExtResource("5_beo3s")
-roughness = 0.0
-metadata/_gltf_primary_texture_coord = 0
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_usj6h"]
-_surfaces = [{
-"aabb": AABB(0, -0.125, -0.08500004, 1e-05, 0.25, 0.17000008),
-"format": 34359742465,
-"index_count": 6,
-"index_data": PackedByteArray("AAABAAIAAwAAAAIA"),
-"name": "material_26",
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 4,
-"vertex_data": PackedByteArray("AAAAgAAAAD6AFK69AAAAgAAAAD6AFK49AAAAgAAAAL6AFK49AAAAgAAAAL6AFK69")
-}]
-blend_shape_mode = 0
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_1q72r"]
-resource_name = "van_mesh27"
-_surfaces = [{
-"aabb": AABB(0, -0.125, -0.08500004, 1e-05, 0.25, 0.17000008),
-"attribute_data": PackedByteArray("AACgPgAAcL8AAKA+AABwvwAAoD4AAHC/AACgPgAAcL8AAKA+AABwvwAAoD4AAHC/"),
-"format": 34359742487,
-"index_count": 6,
-"index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
-"material": SubResource("StandardMaterial3D_dusgw"),
-"name": "material_26",
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 6,
-"vertex_data": PackedByteArray("AAAAgAAAAD6AFK69AAAAgAAAAD6AFK49AAAAgAAAAL6AFK49AAAAgAAAAL6AFK69AAAAgAAAAD6AFK69AAAAgAAAAL6AFK49AAD/f////z8AAP9/////PwAA/3////8/AAD/f////z8AAP9/////PwAA/3////8/")
-}]
-blend_shape_mode = 0
-shadow_mesh = SubResource("ArrayMesh_usj6h")
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ep1ke"]
 resource_name = "material_25"
 cull_mode = 2
@@ -217,9 +178,10 @@ points = PackedVector3Array(1.3715141, 1.1643093, -0.95138526, 1.3715141, 1.0238
 points = PackedVector3Array(1.0472987, 1.9098687, -0.7568914, 1.3715426, 1.1643093, -0.94054615, 0.4316584, 1.1643093, -0.9621735, 1.3715426, 1.1967852, -0.99458915, 0.4316584, 1.8881938, -0.7677051, 1.3715426, 1.3912758, -0.84335005, 0.5071988, 1.7044312, -0.94057155, 1.0580637, 1.7044312, -0.9081559, 0.4316584, 1.2508631, -1.0054028, 0.8098203, 1.8773198, -0.84332466, 1.3715426, 1.4128777, -0.89734226, 1.0041459, 1.8665918, -0.7460778, 0.84202385, 1.4237517, -0.9837755, 0.46174031, 1.8860064, -0.8251805, 1.1769409, 1.1751832, -1.0054028, 1.3390629, 1.3480718, -0.8541637, 1.1992036, 1.6530862, -0.8757403, 0.45123917, 1.1798416, -1.0000002, 0.4316584, 1.3479989, -0.99458915, 0.4316584, 1.9098687, -0.7677051, 1.0796862, 1.8665918, -0.78930706, 1.3498281, 1.4668826, -0.8325364, 1.3715426, 1.1643093, -0.99458915, 0.4964336, 1.8665918, -0.8541383, 0.5071988, 1.6072954, -0.9621735)
 
 [node name="DOOR_FL" type="RigidBody3D" unique_id=1021039578]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, 0)
 script = ExtResource("1_ga0q4")
+part_type = 1
 part_name = "Van door"
-part_type = "door"
 is_door = true
 
 [node name="DOOR_FL_DETAILS" type="MeshInstance3D" parent="." unique_id=688339567]
@@ -231,10 +193,6 @@ mesh = SubResource("ArrayMesh_gkrwy")
 [node name="DOOR_FL_WIN_FRAMES" type="MeshInstance3D" parent="." unique_id=223860899]
 mesh = SubResource("ArrayMesh_wobdh")
 
-[node name="back_miner" type="MeshInstance3D" parent="." unique_id=1993680813]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.14, 1.435, -1.1570079)
-mesh = SubResource("ArrayMesh_1q72r")
-
 [node name="DOOR_FL" type="MeshInstance3D" parent="." unique_id=1194622088]
 mesh = SubResource("ArrayMesh_ug1ld")
 
@@ -243,3 +201,7 @@ shape = SubResource("ConvexPolygonShape3D_jrn0e")
 
 [node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=896527337]
 shape = SubResource("ConvexPolygonShape3D_woxfr")
+
+[node name="DoorHinge" type="Marker3D" parent="." unique_id=2013929050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3713486, 1.0074944, -0.97981083)
+gizmo_extents = 10.05

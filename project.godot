@@ -18,24 +18,23 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-Bag="*uid://d64rkp6rflow"
-PhantomCameraManager="*uid://duq6jhf6unyis"
-LoadingManager="*res://addons/loading_screen_manager/loading_manager.gd"
 WorldRoadMath="*uid://ba83xdh5eu34x"
-PartDB="*uid://d1kf0u0gculn2"
+GameSaveManager="*uid://b7jjchu1vlbxp"
+Permission="*uid://86st6i6rw03r"
 
 [display]
 
 window/size/viewport_width=728
 window/size/viewport_height=488
 window/size/mode=3
+window/subwindows/embed_subwindows=false
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/vsync/vsync_mode=0
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/loading_screen_manager/plugin.cfg", "res://addons/phantom_camera/plugin.cfg")
+enabled=PackedStringArray()
 
 [global_group]
 
@@ -136,25 +135,92 @@ R={
 )]
 }
 
+[input_devices]
+
+sensors/enable_accelerometer=true
+sensors/enable_gravity=true
+sensors/enable_gyroscope=true
+sensors/enable_magnetometer=true
+sensors/enable_device_orientation=true
+pointing/emulate_touch_from_mouse=true
+
+[memory]
+
+limits/message_queue/max_size_mb=16
+
+[navigation]
+
+world/map_use_async_iterations=false
+world/region_use_async_iterations=false
+avoidance/thread_model/avoidance_use_multiple_threads=false
+avoidance/thread_model/avoidance_use_high_priority_threads=false
+baking/use_crash_prevention_checks=false
+baking/thread_model/baking_use_multiple_threads=false
+baking/thread_model/baking_use_high_priority_threads=false
+2d/warnings/navmesh_edge_merge_errors=false
+2d/warnings/navmesh_cell_size_mismatch=false
+3d/warnings/navmesh_edge_merge_errors=false
+3d/warnings/navmesh_cell_size_mismatch=false
+3d/use_edge_connections=false
+2d/use_edge_connections=false
+
 [physics]
 
-common/physics_ticks_per_second=30
-common/max_physics_steps_per_frame=4
+common/physics_ticks_per_second=25
+common/max_physics_steps_per_frame=5
+common/physics_jitter_fix=0.0
 3d/physics_engine="Jolt Physics"
 
 [rendering]
 
+rendering_device/vsync/swapchain_image_count=2
+rendering_device/staging_buffer/texture_upload_region_size_px=16
+rendering_device/staging_buffer/texture_download_region_size_px=16
 rendering_device/driver.windows="d3d12"
+rendering_device/fallback_to_vulkan=false
+rendering_device/fallback_to_d3d12=false
+rendering_device/fallback_to_opengl3=false
+gl_compatibility/nvidia_disable_threaded_optimization=false
+gl_compatibility/fallback_to_angle=false
+gl_compatibility/fallback_to_native=false
+gl_compatibility/fallback_to_gles=false
 renderer/rendering_method="mobile"
+lights_and_shadows/contact_shadow/enabled=true
+lights_and_shadows/contact_shadow/shadow_length=0
 lights_and_shadows/directional_shadow/size=256
 lights_and_shadows/directional_shadow/size.mobile=256
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=0
+lights_and_shadows/multi_bounce_occlusion/enabled=true
 lights_and_shadows/positional_shadow/soft_shadow_filter_quality=0
+2d/shadow_atlas/size=128
+reflections/sky_reflections/texture_array_reflections=false
+global_illumination/gi/use_half_resolution=true
 textures/default_filters/anisotropic_filtering_level=0
-scaling_3d/scale=0.7999999999999999
-scaling_3d/fsr_sharpness=0.0
+camera/depth_of_field/depth_of_field_bokeh_shape=0
+camera/depth_of_field/depth_of_field_bokeh_quality=0
+environment/ssao/quality=0
+environment/ssao/fadeout_from=0.0
+environment/ssao/fadeout_to=64.0
+environment/ssil/quality=0
+environment/ssil/fadeout_from=0.0
+environment/ssil/fadeout_to=64.0
+scaling_3d/mode=5
+scaling_3d/mode.ios=5
+scaling_3d/mode.macos=5
+scaling_3d/scale=0.6
+textures/decals/filter=1
+textures/light_projectors/filter=1
 environment/glow/upscale_mode=0
+environment/subsurface_scattering/subsurface_scattering_quality=0
+environment/subsurface_scattering/subsurface_scattering_scale=0.001
+environment/subsurface_scattering/subsurface_scattering_depth_scale=0.001
+global_illumination/sdfgi/probe_ray_count=0
+global_illumination/sdfgi/frames_to_converge=0
+global_illumination/sdfgi/frames_to_update_lights=4
+environment/volumetric_fog/volume_size=16
+environment/volumetric_fog/volume_depth=16
 lights_and_shadows/tighter_shadow_caster_culling=false
+textures/basis_universal/rdo_dict_size=64
 lightmapping/bake_quality/low_quality_ray_count=1
 lightmapping/bake_quality/medium_quality_ray_count=1
 lightmapping/bake_quality/high_quality_ray_count=1

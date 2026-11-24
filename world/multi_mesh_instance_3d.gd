@@ -13,6 +13,7 @@ class_name chunk_asset_spowner
 @export var area_size: float = 112.0
 
 @export_group("Live Open-World Mode")
+@export var start_clear_radius: float = 35.0                    # Starting Van/Player ke aas-paas khali area
 @export var live_poi_margin: float = 4.0                        # Petrol Pump / House se itne meter door rahenge props
 @export var max_slope_deg: float = 38.0                         # Zyada khadi pahadi par tree/cactus spawn nahi hoga
 @export var align_to_ground_normal: bool = false                # Rocks par ON, Trees/Cactus par OFF (seedhe khade rahenge)
@@ -28,7 +29,7 @@ class_name chunk_asset_spowner
 @export var mesh_fix_rotation_deg: Vector3 = Vector3(0.0, 0.0, 0.0)
 @export var min_scale: float = 0.85
 @export var max_scale: float = 1.25
-@export var sink_into_ground: float = 0.05
+@export var sink_into_ground: float = 0.12
 
 @export_group("Solid Collision (Trees & Rocks)")
 @export var enable_collision: bool = true                       # Solid Trees/Rocks par ON, Grass/Cactus par OFF
@@ -75,6 +76,7 @@ var _broken_flags: PackedByteArray = PackedByteArray()
 var _inst_count: int = 0
 var _use_full_tf: bool = false
 var _live_chunk_mode: bool = false
+var _world_gen: LiveWorldGenerator = null
 var _rng := RandomNumberGenerator.new()
 
 # --- Reusable Flying Debris Pool ---
@@ -111,24 +113,39 @@ const _MARGIN_DIRS: Array[Vector2] = [
 	Vector2(0.707, -0.707), Vector2(-0.707, -0.707)
 ]
 
-# LiveWorldGenerator call karta hai jab pooled chunk banata hai
-func setup_live_instance(live_area_size: float, seed_off: int) -> void:
+
+# LiveWorldGenerator call karta hai jab pooled chunk banata hai (2 ya 3 dono args chalenge)
+func setup_live_instance(live_area_size: float, seed_off: int, world_gen: LiveWorldGenerator = null) -> void:
 	_live_chunk_mode = true
 	area_size = live_area_size
 	live_seed_offset += seed_off
+	_world_gen = world_gen
+
+
+func _resolve_world_gen() -> LiveWorldGenerator:
+	if is_instance_valid(_world_gen):
+		return _world_gen
+	var cur: Node = get_parent()
+	while cur != null:
+		if cur is LiveWorldGenerator:
+			_world_gen = cur as LiveWorldGenerator
+			return _world_gen
+		cur = cur.get_parent()
+	return null
+
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		set_physics_process(false)
 		return
 
-	# Agar ye LiveWorldGenerator ke seedha neeche template ke roop mein rakha hai to isse dormant rakho
 	if not _live_chunk_mode and get_parent() is LiveWorldGenerator:
 		visible = false
 		set_physics_process(false)
 		return
 
 	if _live_chunk_mode:
+		_resolve_world_gen()
 		_prepare_live_multimesh()
 		if enable_collision or is_breakable:
 			_init_runtime_pools()
@@ -142,6 +159,7 @@ func _ready() -> void:
 	_init_runtime_pools()
 	set_physics_process(_inst_count > 0)
 
+
 func _prepare_live_multimesh() -> void:
 	if multimesh == null:
 		return
@@ -150,14 +168,19 @@ func _prepare_live_multimesh() -> void:
 	for i in multimesh.instance_count:
 		multimesh.set_instance_transform(i, _HIDE_TRANSFORM)
 
+
 # ==========================================
-# LIVE ZERO-RAYCAST RECYCLER (FAST MOBILE)
+# LIVE ZERO-RAYCAST RECYCLER (DBH HILLS + FLAT FLOOR SYNCED)
 # ==========================================
-func populate_live_chunk(cx: int, cz: int) -> void:
+
+func populate_live_chunk(cx: int, cz: int, poi_pad: Vector3 = Vector3.INF) -> void:
 	if multimesh == null or multimesh.mesh == null or prop_count <= 0:
 		return
 
-	# Purane chunk ka active state reset karo (bina queue_free ke)
+	var wg := _resolve_world_gen()
+	if not poi_pad.is_finite() and is_instance_valid(wg) and wg.has_method("_get_chunk_poi_pad"):
+		poi_pad = wg._get_chunk_poi_pad(Vector2i(cx, cz))
+
 	if _has_active_slots:
 		_disable_all_slots()
 	_reset_fx_pools()
@@ -165,6 +188,9 @@ func populate_live_chunk(cx: int, cz: int) -> void:
 	var chunk_origin: Vector3 = global_position
 	var half: float = area_size * 0.5
 	var min_normal_y: float = cos(deg_to_rad(max_slope_deg))
+	var use_wg_height: bool = is_instance_valid(wg) and wg.has_method("get_world_height")
+	var use_wg_normal: bool = is_instance_valid(wg) and wg.has_method("_get_world_normal")
+	var poi_clear_r: float = (wg.poi_flat_radius + live_poi_margin) if is_instance_valid(wg) else (18.0 + live_poi_margin)
 
 	var fix_basis := Basis.from_euler(Vector3(
 		deg_to_rad(mesh_fix_rotation_deg.x),
@@ -172,13 +198,12 @@ func populate_live_chunk(cx: int, cz: int) -> void:
 		deg_to_rad(mesh_fix_rotation_deg.z)
 	))
 
-	# Deterministic seed (same chunk par wapas aane par same Cactus/Rocks rahenge)
 	var s_val: int = (cx * 73856093) ^ (cz * 19349663) ^ (WorldRoadMath.world_seed * 83492791) ^ (live_seed_offset * 2654435761)
 	_rng.seed = absi(s_val)
 
 	var placed: int = 0
 	var attempts: int = 0
-	var max_attempts: int = prop_count * 4
+	var max_attempts: int = prop_count * 5
 	var need_cache: bool = enable_collision or is_breakable
 
 	while placed < prop_count and attempts < max_attempts:
@@ -188,20 +213,30 @@ func populate_live_chunk(cx: int, cz: int) -> void:
 		var wx: float = chunk_origin.x + lx
 		var wz: float = chunk_origin.z + lz
 
-		# 1. Highway + shoulder avoid (instant math)
+		# 1. Starting flat floor (Van & Player spawn) khali rakho
+		if start_clear_radius > 0.0 and (wx * wx + wz * wz) < (start_clear_radius * start_clear_radius):
+			continue
+
+		# 2. Highway + shoulder avoid
 		if auto_avoid_road and WorldRoadMath.is_on_road(wx, wz, road_margin):
 			continue
 
-		# 2. Petrol Pump / House / Off-road POI avoid
+		# 3. Petrol Pump / House / Off-road POI avoid
 		if WorldRoadMath.is_in_poi_zone(wx, wz, live_poi_margin):
 			continue
+		if poi_pad.is_finite():
+			var pdx := wx - poi_pad.x
+			var pdz := wz - poi_pad.z
+			if (pdx * pdx + pdz * pdz) < (poi_clear_r * poi_clear_r):
+				continue
 
-		# 3. Steep hill slope check
-		var n: Vector3 = WorldRoadMath.get_terrain_normal(wx, wz)
+		# 4. Exact DBH Hills normal + slope check
+		var n: Vector3 = wg._get_world_normal(wx, wz, poi_pad) if use_wg_normal else WorldRoadMath.get_terrain_normal(wx, wz)
 		if n.y < min_normal_y:
 			continue
 
-		var wy: float = WorldRoadMath.get_terrain_height(wx, wz)
+		# 5. Exact DBH Hills + Start Flat Floor height
+		var wy: float = wg.get_world_height(wx, wz, poi_pad) if use_wg_height else WorldRoadMath.get_terrain_height(wx, wz)
 		var local_pos := Vector3(lx, wy - chunk_origin.y - sink_into_ground, lz)
 
 		var spin_basis := Basis(Vector3.UP, _rng.randf_range(0.0, TAU))
@@ -225,7 +260,6 @@ func populate_live_chunk(cx: int, cz: int) -> void:
 
 		placed += 1
 
-	# Bache hue slots hide kar do
 	for i in range(placed, multimesh.instance_count):
 		multimesh.set_instance_transform(i, _HIDE_TRANSFORM)
 
@@ -234,6 +268,7 @@ func populate_live_chunk(cx: int, cz: int) -> void:
 	_update_timer = 0.0
 	if need_cache:
 		set_physics_process(_inst_count > 0)
+
 
 func _reset_fx_pools() -> void:
 	if _has_active_debris:
@@ -247,6 +282,7 @@ func _reset_fx_pools() -> void:
 			_dust_life[s] = 0.0
 			_dust_nodes[s].visible = false
 		_has_active_dust = false
+
 
 func _init_runtime_pools() -> void:
 	if is_instance_valid(_static_body):
@@ -276,7 +312,6 @@ func _init_runtime_pools() -> void:
 	if count < 0:
 		count = multimesh.instance_count
 
-	# Auto Simplified Convex Shape generation (1 baar per mesh, cached)
 	var active_shape: Shape3D = collision_shape
 	if not is_breakable and auto_simplified_convex and multimesh.mesh != null:
 		var generated: Shape3D = null
@@ -291,7 +326,6 @@ func _init_runtime_pools() -> void:
 			_use_full_tf = true
 
 	if _live_chunk_mode:
-		# Live mode mein max prop_count ke liye buffers pehle se pre-allocate karo
 		_inst_positions.resize(count)
 		_inst_transforms.resize(count)
 		_inst_full_transforms.resize(count)
@@ -317,7 +351,6 @@ func _init_runtime_pools() -> void:
 		_broken_flags.resize(cap)
 		_broken_flags.fill(0)
 
-		# 1. Flying Debris Pool
 		if fly_off_on_smash and multimesh.mesh != null:
 			var psize: int = maxi(debris_pool_size, 1)
 			_debris_vel.resize(psize)
@@ -334,7 +367,6 @@ func _init_runtime_pools() -> void:
 				_debris_life[s] = 0.0
 		_has_active_debris = false
 
-		# 2. Zero-Overdraw Dust Puff Pool
 		if enable_dust:
 			if _shared_dust_mesh == null:
 				_shared_dust_mesh = SphereMesh.new()
@@ -363,7 +395,6 @@ func _init_runtime_pools() -> void:
 		_dust_cursor = 0
 		_has_active_dust = false
 
-		# 3. 2-Slot Reusable 3D Audio Pool
 		if smash_sound != null:
 			for _i in 2:
 				var ap := AudioStreamPlayer3D.new()
@@ -407,6 +438,18 @@ func _init_runtime_pools() -> void:
 	_last_target_pos = Vector3(1e9, 1e9, 1e9)
 	_update_timer = randf_range(0.0, update_interval)
 
+
+func _get_active_vehicle() -> RigidBody3D:
+	for v in get_tree().get_nodes_in_group("vehicle"):
+		if v is RigidBody3D and ("is_occupied" in v) and v.get("is_occupied") == true:
+			return v as RigidBody3D
+	if is_instance_valid(_target_node):
+		var p := _target_node.get_parent()
+		if p != null and p.is_in_group("vehicle") and p is RigidBody3D:
+			return p as RigidBody3D
+	return null
+
+
 func _physics_process(delta: float) -> void:
 	if _has_active_debris:
 		_update_debris(delta)
@@ -421,36 +464,38 @@ func _physics_process(delta: float) -> void:
 		_target_node = get_tree().get_first_node_in_group("P") as Node3D
 		if not is_instance_valid(_target_node):
 			_target_node = get_viewport().get_camera_3d()
-		if not is_instance_valid(_target_node):
-			_update_timer = 0.25
-			return
+
+	var active_van := _get_active_vehicle()
 
 	# --- MODE 1: BREAKABLE CACTUS / BUSHES ---
 	if is_breakable:
-		var van: Node = _target_node.get_parent()
-		if van == null or not van.is_in_group("vehicle") or not (van is RigidBody3D):
+		if not is_instance_valid(active_van):
 			_update_timer = 0.25
 			return
 
-		var van_body: RigidBody3D = van as RigidBody3D
-		var van_vel: Vector3 = van_body.linear_velocity
+		var van_vel: Vector3 = active_van.linear_velocity
 		if van_vel.length_squared() < (min_smash_speed * min_smash_speed):
 			_update_timer = 0.15
 			return
 
-		var local_van: Vector3 = to_local(van_body.global_position)
+		var local_van: Vector3 = to_local(active_van.global_position)
 		var chunk_limit: float = (area_size * 0.5) + smash_radius + 8.0
 		if absf(local_van.x) > chunk_limit or absf(local_van.z) > chunk_limit:
 			_update_timer = 0.25
 			return
 
 		_update_timer = 0.05
-		_check_breakable_hits(local_van, van_body, van_vel)
+		_check_breakable_hits(local_van, active_van, van_vel)
 		return
 
 	# --- MODE 2: SOLID NEARBY COLLISION (TREES / ROCKS) ---
 	_update_timer = update_interval
-	var target_global: Vector3 = _target_node.global_position
+	var track_node: Node3D = active_van if is_instance_valid(active_van) else _target_node
+	if not is_instance_valid(track_node):
+		_update_timer = 0.25
+		return
+
+	var target_global: Vector3 = track_node.global_position
 	if target_global.distance_squared_to(_last_target_pos) < 2.25:
 		return
 	_last_target_pos = target_global
@@ -464,9 +509,11 @@ func _physics_process(delta: float) -> void:
 
 	_refresh_nearby_slots(local_target)
 
+
 # ==========================================
 # BREAKABLE SMASH + SOUND + DUST PUFFS
 # ==========================================
+
 func _check_breakable_hits(local_van: Vector3, van_body: RigidBody3D, van_vel: Vector3) -> void:
 	var r2: float = smash_radius * smash_radius
 	var hit_any: bool = false
@@ -498,6 +545,7 @@ func _check_breakable_hits(local_van: Vector3, van_body: RigidBody3D, van_vel: V
 		if smash_cam_bump > 0.0 and "cam_trauma" in van_body:
 			van_body.cam_trauma = minf(van_body.cam_trauma + smash_cam_bump, 1.0)
 
+
 func _play_smash_sound(local_pos: Vector3) -> void:
 	if _sfx_players.is_empty():
 		return
@@ -511,6 +559,7 @@ func _play_smash_sound(local_pos: Vector3) -> void:
 	ap.position = local_pos
 	ap.pitch_scale = randf_range(0.85, 1.18)
 	ap.play()
+
 
 func _spawn_dust(local_pos: Vector3, van_vel: Vector3) -> void:
 	var count: int = mini(dust_puffs_per_smash, _dust_nodes.size())
@@ -529,6 +578,7 @@ func _spawn_dust(local_pos: Vector3, van_vel: Vector3) -> void:
 		_dust_vel[slot] = local_vel + Vector3(randf_range(-2.2, 2.2), randf_range(1.2, 2.8), randf_range(-2.2, 2.2))
 		_dust_life[slot] = dust_lifetime * randf_range(0.8, 1.15)
 	_has_active_dust = true
+
 
 func _update_dust(delta: float) -> void:
 	var any_alive: bool = false
@@ -557,6 +607,7 @@ func _update_dust(delta: float) -> void:
 
 	_has_active_dust = any_alive
 
+
 func _launch_debris(inst_idx: int, local_van: Vector3, van_vel: Vector3) -> void:
 	var slot: int = 0
 	var lowest_life: float = INF
@@ -583,6 +634,7 @@ func _launch_debris(inst_idx: int, local_van: Vector3, van_vel: Vector3) -> void
 	_debris_life[slot] = debris_lifetime
 	_has_active_debris = true
 
+
 func _update_debris(delta: float) -> void:
 	var any_alive: bool = false
 	for s in _debris_nodes.size():
@@ -601,230 +653,171 @@ func _update_debris(delta: float) -> void:
 		v.y -= 15.0 * delta
 		_debris_vel[s] = v
 		m.position += v * delta
-		m.rotation += _debris_rot[s] * delta
 
-		if life < 0.25:
-			m.scale = _debris_base_scale[s] * maxf(life / 0.25, 0.01)
+		var r: Vector3 = _debris_rot[s]
+		m.rotation += r * delta
+
+		var shrink: float = clampf(life / maxf(debris_lifetime, 0.05), 0.05, 1.0)
+		m.scale = _debris_base_scale[s] * shrink
 
 	_has_active_debris = any_alive
 
+
 # ==========================================
-# SOLID NEARBY COLLISION POOL
+# SOLID COLLISION POOL (TREES & ROCKS)
 # ==========================================
+
 func _disable_all_slots() -> void:
 	if not is_instance_valid(_static_body):
 		_has_active_slots = false
 		return
 	for s in _slot_owners.size():
-		if _slot_inst[s] != -1:
-			_static_body.shape_owner_set_disabled(_slot_owners[s], true)
-			_slot_inst[s] = -1
-			_slot_dist_sq[s] = INF
+		_static_body.shape_owner_set_disabled(_slot_owners[s], true)
+		_slot_inst[s] = -1
+		_slot_dist_sq[s] = INF
 	_has_active_slots = false
 
+
 func _refresh_nearby_slots(local_target: Vector3) -> void:
-	var pool_size: int = _slot_owners.size()
-	var on_r2: float = active_radius * active_radius
-	var off_r2: float = (active_radius + 3.0) * (active_radius + 3.0)
-	var any_active: bool = false
-
-	for s in pool_size:
-		var idx: int = _slot_inst[s]
-		if idx == -1:
-			continue
-		var d2: float = _inst_positions[idx].distance_squared_to(local_target)
-		if d2 > off_r2:
-			_static_body.shape_owner_set_disabled(_slot_owners[s], true)
-			_slot_inst[s] = -1
-			_slot_dist_sq[s] = INF
-		else:
-			_slot_dist_sq[s] = d2
-			any_active = true
-
-	for i in _inst_count:
-		var d2: float = _inst_positions[i].distance_squared_to(local_target)
-		if d2 > on_r2:
-			continue
-
-		var already_active: bool = false
-		var best_slot: int = -1
-		var farthest_d2: float = d2
-
-		for s in pool_size:
-			var cur_idx: int = _slot_inst[s]
-			if cur_idx == i:
-				already_active = true
-				break
-			if cur_idx == -1:
-				best_slot = s
-				farthest_d2 = INF
-			elif farthest_d2 < INF and _slot_dist_sq[s] > farthest_d2:
-				farthest_d2 = _slot_dist_sq[s]
-				best_slot = s
-
-		if already_active or best_slot == -1:
-			continue
-
-		_slot_inst[best_slot] = i
-		_slot_dist_sq[best_slot] = d2
-		var oid: int = _slot_owners[best_slot]
-		_static_body.shape_owner_set_transform(oid, _inst_transforms[i])
-		_static_body.shape_owner_set_disabled(oid, false)
-		any_active = true
-
-	_has_active_slots = any_active
-
-# ==========================================
-# EDITOR PROP POPULATOR (MANUAL SCENES KE LIYE)
-# ==========================================
-func _populate_upright() -> void:
-	if multimesh == null or multimesh.mesh == null:
-		push_warning("Pehle MultiMesh ke andar apna Mesh (Stone/Cactus/Tree) set karein!")
+	if not is_instance_valid(_static_body) or _slot_owners.is_empty():
 		return
 
-	var space_state := get_world_3d().direct_space_state
-	var half: float = area_size * 0.5
-	var blocker_shapes: Array[CollisionShape3D] = _get_no_spawn_shapes()
-	var valid_transforms: Array[Transform3D] = []
-	var scene_root: Node = owner
-	if scene_root == null and Engine.is_editor_hint() and get_tree() != null:
-		scene_root = get_tree().edited_scene_root
+	var pool_size: int = _slot_owners.size()
+	var r2: float = active_radius * active_radius
 
+	for s in pool_size:
+		_slot_inst[s] = -1
+		_slot_dist_sq[s] = INF
+
+	for i in _inst_count:
+		var p: Vector3 = _inst_positions[i]
+		var dx: float = p.x - local_target.x
+		var dz: float = p.z - local_target.z
+		var d2: float = dx * dx + dz * dz
+		if d2 > r2:
+			continue
+
+		var worst_slot: int = -1
+		var worst_d2: float = -1.0
+		for s in pool_size:
+			if _slot_inst[s] == -1:
+				worst_slot = s
+				worst_d2 = INF
+				break
+			if _slot_dist_sq[s] > worst_d2:
+				worst_d2 = _slot_dist_sq[s]
+				worst_slot = s
+
+		if worst_slot != -1 and d2 < worst_d2:
+			_slot_inst[worst_slot] = i
+			_slot_dist_sq[worst_slot] = d2
+
+	var any_enabled: bool = false
+	for s in pool_size:
+		var oid: int = _slot_owners[s]
+		var idx: int = _slot_inst[s]
+		if idx == -1:
+			_static_body.shape_owner_set_disabled(oid, true)
+		else:
+			_static_body.shape_owner_set_transform(oid, _inst_transforms[idx])
+			_static_body.shape_owner_set_disabled(oid, false)
+			any_enabled = true
+
+	_has_active_slots = any_enabled
+
+
+# ==========================================
+# EDITOR POPULATE BUTTON (@tool)
+# ==========================================
+
+func _populate_upright() -> void:
+	if multimesh == null or multimesh.mesh == null or prop_count <= 0:
+		return
+	var world_3d := get_world_3d()
+	if world_3d == null:
+		return
+	var space := world_3d.direct_space_state
+	if space == null:
+		return
+
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.instance_count = prop_count
+
+	var half: float = area_size * 0.5
+	var min_normal_y: float = cos(deg_to_rad(max_slope_deg))
 	var fix_basis := Basis.from_euler(Vector3(
 		deg_to_rad(mesh_fix_rotation_deg.x),
 		deg_to_rad(mesh_fix_rotation_deg.y),
 		deg_to_rad(mesh_fix_rotation_deg.z)
 	))
 
+	var placed: int = 0
 	var attempts: int = 0
-	var max_attempts: int = prop_count * 12
-	var skipped_road: int = 0
+	var max_attempts: int = prop_count * 6
 
-	while valid_transforms.size() < prop_count and attempts < max_attempts:
+	while placed < prop_count and attempts < max_attempts:
 		attempts += 1
-		var rx: float = randf_range(-half, half)
-		var rz: float = randf_range(-half, half)
+		var lx: float = randf_range(-half, half)
+		var lz: float = randf_range(-half, half)
+		var top_world: Vector3 = to_global(Vector3(lx, 120.0, lz))
+		var bot_world: Vector3 = to_global(Vector3(lx, -120.0, lz))
 
-		var from_pos: Vector3 = to_global(Vector3(rx, 80.0, rz))
-		var to_pos: Vector3 = to_global(Vector3(rx, -40.0, rz))
-
-		var query := PhysicsRayQueryParameters3D.create(from_pos, to_pos)
-		query.collide_with_areas = false
-		var hit: Dictionary = space_state.intersect_ray(query)
+		var q := PhysicsRayQueryParameters3D.create(top_world, bot_world)
+		var hit := space.intersect_ray(q)
 		if hit.is_empty():
 			continue
 
-		if auto_avoid_road:
-			if _is_road_collider(hit.get("collider"), scene_root) or _is_near_road(space_state, hit.position, scene_root):
-				skipped_road += 1
-				continue
-
-		if _is_inside_no_spawn(hit.position, blocker_shapes):
+		if auto_avoid_road and _is_road_hit(hit, space):
 			continue
 
-		var local_hit: Vector3 = to_local(hit.position)
+		var n: Vector3 = hit["normal"]
+		if n.y < min_normal_y:
+			continue
+
+		var local_hit: Vector3 = to_local(hit["position"])
 		local_hit.y -= sink_into_ground
 
 		var spin_basis := Basis(Vector3.UP, randf_range(0.0, TAU))
-		var s: float = randf_range(min_scale, max_scale)
-		var final_basis: Basis = spin_basis * fix_basis * Basis.from_scale(Vector3(s, s, s))
+		var sc: float = randf_range(min_scale, max_scale)
+		var final_basis: Basis = spin_basis * fix_basis * Basis.from_scale(Vector3(sc, sc, sc))
+		if align_to_ground_normal:
+			final_basis = Basis(Quaternion(Vector3.UP, n)) * final_basis
 
-		valid_transforms.append(Transform3D(final_basis, local_hit))
+		multimesh.set_instance_transform(placed, Transform3D(final_basis, local_hit))
+		placed += 1
 
-	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	multimesh.instance_count = valid_transforms.size()
-	for i in range(valid_transforms.size()):
-		multimesh.set_instance_transform(i, valid_transforms[i])
+	for i in range(placed, prop_count):
+		multimesh.set_instance_transform(i, _HIDE_TRANSFORM)
 
-	if not Engine.is_editor_hint() and (enable_collision or is_breakable):
-		_init_runtime_pools()
-		set_physics_process(_inst_count > 0)
 
-	print("Done! Spawned: ", valid_transforms.size(), " | Road se bache: ", skipped_road, " | Area blockers: ", blocker_shapes.size())
-
-func _is_road_collider(collider: Object, scene_root: Node) -> bool:
-	if collider == null or not (collider is Node):
-		return false
-
-	if road_collision_layer > 0 and collider is CollisionObject3D:
-		var bit: int = 1 << (road_collision_layer - 1)
-		if ((collider as CollisionObject3D).collision_layer & bit) != 0:
-			return true
-
-	var cur: Node = collider as Node
-	while cur != null:
-		if cur.is_in_group("road") or cur.is_in_group("no_spawn"):
-			return true
-
-		var scr: Variant = cur.get_script()
-		if scr is Script:
-			var spath: String = (scr as Script).resource_path.to_lower()
-			if "road" in spath:
-				return true
-
-		if cur == scene_root:
-			break
-
-		var cname: String = cur.name.to_lower()
-		for kw in road_name_keywords:
-			if kw != "" and kw.to_lower() in cname:
-				return true
-
-		cur = cur.get_parent()
-
-	return false
-
-func _is_near_road(space_state: PhysicsDirectSpaceState3D, hit_pos: Vector3, scene_root: Node) -> bool:
+func _is_road_hit(hit: Dictionary, space: PhysicsDirectSpaceState3D) -> bool:
+	var col: Object = hit.get("collider", null)
+	if _collider_looks_like_road(col):
+		return true
 	if road_margin <= 0.1:
 		return false
-
-	var radii: Array[float] = [road_margin]
-	if road_margin > 3.5:
-		radii.append(road_margin * 0.5)
-
-	for r in radii:
-		for dir in _MARGIN_DIRS:
-			var ox: float = dir.x * r
-			var oz: float = dir.y * r
-			var from_p := Vector3(hit_pos.x + ox, hit_pos.y + 20.0, hit_pos.z + oz)
-			var to_p := Vector3(hit_pos.x + ox, hit_pos.y - 15.0, hit_pos.z + oz)
-			var q := PhysicsRayQueryParameters3D.create(from_p, to_p)
-			q.collide_with_areas = false
-			var res: Dictionary = space_state.intersect_ray(q)
-			if not res.is_empty() and _is_road_collider(res.get("collider"), scene_root):
-				return true
-
+	var p: Vector3 = hit["position"]
+	for d in _MARGIN_DIRS:
+		var probe := Vector3(p.x + d.x * road_margin, p.y + 12.0, p.z + d.y * road_margin)
+		var mq := PhysicsRayQueryParameters3D.create(probe, probe + Vector3(0.0, -24.0, 0.0))
+		var mhit := space.intersect_ray(mq)
+		if not mhit.is_empty() and _collider_looks_like_road(mhit.get("collider", null)):
+			return true
 	return false
 
-func _get_no_spawn_shapes() -> Array[CollisionShape3D]:
-	var result: Array[CollisionShape3D] = []
-	var root: Node = owner if owner != null else get_parent()
-	if root == null:
-		return result
 
-	for node in root.find_children("*", "CollisionShape3D", true, false):
-		var cs: CollisionShape3D = node
-		if cs.disabled or cs.shape == null:
-			continue
-		var p: Node = cs.get_parent()
-		var is_blocker: bool = cs.is_in_group("no_spawn")
-		if not is_blocker and p != null:
-			var pname: String = p.name.to_lower()
-			if p.is_in_group("no_spawn") or "nospawn" in pname or "no_spawn" in pname:
-				is_blocker = true
-		if is_blocker:
-			result.append(cs)
-	return result
-
-func _is_inside_no_spawn(global_point: Vector3, shapes: Array[CollisionShape3D]) -> bool:
-	for cs in shapes:
-		var local_p: Vector3 = cs.to_local(global_point)
-		var s: Shape3D = cs.shape
-		if s is BoxShape3D:
-			var half: Vector3 = s.size * 0.5
-			if absf(local_p.x) <= half.x and absf(local_p.z) <= half.z:
+func _collider_looks_like_road(col: Object) -> bool:
+	if col == null:
+		return false
+	if col is Node:
+		var node := col as Node
+		if node.is_in_group("road"):
+			return true
+		var low := node.name.to_lower()
+		for kw in road_name_keywords:
+			if low.contains(kw):
 				return true
-		elif s is CylinderShape3D or s is SphereShape3D:
-			if Vector2(local_p.x, local_p.z).length() <= s.radius:
-				return true
+	if road_collision_layer > 0 and col is CollisionObject3D:
+		if ((col as CollisionObject3D).collision_layer & road_collision_layer) != 0:
+			return true
 	return false

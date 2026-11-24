@@ -173,9 +173,10 @@ shadow_mesh = SubResource("ArrayMesh_ajn5u")
 size = Vector3(0.145, 1.4, 1)
 
 [node name="DOOR_RL" type="RigidBody3D" unique_id=1539793046]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, 0)
 script = ExtResource("1_cdn5f")
+part_type = 3
 part_name = "R Left"
-part_type = "door_rl"
 is_door = true
 
 [node name="DOOR_RL_DETAILS" type="MeshInstance3D" parent="." unique_id=2134260072]
@@ -194,3 +195,6 @@ mesh = SubResource("ArrayMesh_g50ph")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=353792765]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.251, 1.283, -0.411)
 shape = SubResource("BoxShape3D_rfbmv")
+
+[node name="Marker3D" type="Marker3D" parent="." unique_id=753884384]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3036256, 0.74085575, -0.7563206)

@@ -1,0 +1,280 @@
+{
+ "paints": {
+  "red": [
+   "#3b0c12",
+   "#6e1519",
+   "#a3221f",
+   "#d13a2a",
+   "#ef6b4a"
+  ],
+  "orange": [
+   "#4a1a08",
+   "#8a320c",
+   "#c95312",
+   "#ec7a24",
+   "#ffa85a"
+  ],
+  "blue": [
+   "#0e1a3a",
+   "#1a3470",
+   "#2a55a8",
+   "#4a7fd0",
+   "#86b4ec"
+  ],
+  "green": [
+   "#0c2416",
+   "#15402a",
+   "#22613e",
+   "#3a8a58",
+   "#6cb884"
+  ],
+  "yellow": [
+   "#4a3606",
+   "#8a660c",
+   "#c99a14",
+   "#ecc43a",
+   "#fff07a"
+  ],
+  "black": [
+   "#0b0c10",
+   "#16181e",
+   "#23262f",
+   "#373b47",
+   "#5a5f6e"
+  ],
+  "white": [
+   "#6a6e78",
+   "#9ea3ad",
+   "#c8ccd4",
+   "#e4e7ec",
+   "#fbfcfd"
+  ],
+  "teal": [
+   "#0a2a2c",
+   "#11494a",
+   "#1c7272",
+   "#35a09a",
+   "#74cfc4"
+  ],
+  "olive": [
+   "#1c2110",
+   "#30381c",
+   "#4a552c",
+   "#687540",
+   "#8f9c62"
+  ],
+  "brown": [
+   "#27150b",
+   "#472812",
+   "#6b3f1d",
+   "#8f5a2e",
+   "#b98350"
+  ],
+  "silver": [
+   "#4c5058",
+   "#787d86",
+   "#a2a7b0",
+   "#c9cdd4",
+   "#eef0f3"
+  ],
+  "cream": [
+   "#6e6450",
+   "#a39a80",
+   "#cfc7ac",
+   "#e9e3cc",
+   "#fbf8ea"
+  ],
+  "forest": [
+   "#0a1e15",
+   "#173524",
+   "#34583f",
+   "#467354",
+   "#6f9d79"
+  ],
+  "turquoise": [
+   "#17504f",
+   "#268d88",
+   "#45b4ad",
+   "#6fc6c0",
+   "#a8e3dd"
+  ],
+  "paleblue": [
+   "#37506a",
+   "#64859f",
+   "#93b1c8",
+   "#b3cbdf",
+   "#e2eef7"
+  ],
+  "crimson": [
+   "#3a0a0e",
+   "#5e1216",
+   "#8a1c1e",
+   "#c8383a",
+   "#e8706a"
+  ],
+  "maroon": [
+   "#2e0608",
+   "#540c0e",
+   "#7c1a1b",
+   "#942a2b",
+   "#b85450"
+  ],
+  "ochre": [
+   "#2c2110",
+   "#4a3a1c",
+   "#6b5328",
+   "#8f7238",
+   "#b89a58"
+  ],
+  "charcoal": [
+   "#18181a",
+   "#28282b",
+   "#3a3a3e",
+   "#505056",
+   "#6a6a72"
+  ],
+  "cabyellow": [
+   "#5c4004",
+   "#b07c06",
+   "#eeae08",
+   "#fbc62a",
+   "#ffe680"
+  ],
+  "beige": [
+   "#5e4a34",
+   "#93795a",
+   "#c6b090",
+   "#d6c2a2",
+   "#f1e4c9"
+  ],
+  "sand": [
+   "#3a301e",
+   "#5f5237",
+   "#887850",
+   "#b3a37a",
+   "#d9cba6"
+  ],
+  "navy": [
+   "#0a1330",
+   "#13264f",
+   "#1f3c76",
+   "#34599b",
+   "#6186c2"
+  ],
+  "pink": [
+   "#7a3048",
+   "#b85672",
+   "#e08aa0",
+   "#f2aabb",
+   "#fcd6de"
+  ],
+  "refuse": [
+   "#12260e",
+   "#234518",
+   "#356226",
+   "#4b8036",
+   "#7dac5a"
+  ],
+  "parcel": [
+   "#23170f",
+   "#3c291a",
+   "#5a4130",
+   "#785a43",
+   "#c29c70"
+  ],
+  "burgundy": [
+   "#27060f",
+   "#43101e",
+   "#621a2d",
+   "#84293f",
+   "#ad5468"
+  ],
+  "gunmetal": [
+   "#222226",
+   "#39393f",
+   "#4e4e55",
+   "#65656d",
+   "#8b8b95"
+  ],
+  "ivory": [
+   "#6f6a5c",
+   "#a39e8e",
+   "#d6d1c2",
+   "#ebe7da",
+   "#fbf9f0"
+  ],
+  "skyblue": [
+   "#2e4c66",
+   "#4c7a9a",
+   "#6c9cbc",
+   "#92bcd5",
+   "#cde5f1"
+  ],
+  "deepteal": [
+   "#0c2325",
+   "#17393b",
+   "#2a5651",
+   "#3f746b",
+   "#6a9d91"
+  ],
+  "straw": [
+   "#6b5c2a",
+   "#a39048",
+   "#dccb7c",
+   "#ecdf98",
+   "#fdf6c8"
+  ],
+  "varnish": [
+   "#55300f",
+   "#8f561b",
+   "#c07a2a",
+   "#d69c4c",
+   "#ebc486"
+  ],
+  "tan": [
+   "#4b3a27",
+   "#7b6445",
+   "#a68c68",
+   "#c0a784",
+   "#decaa8"
+  ],
+  "seagreen": [
+   "#24402f",
+   "#3e634a",
+   "#5f8a6b",
+   "#7ca687",
+   "#abceb4"
+  ],
+  "sage": [
+   "#3d5433",
+   "#587648",
+   "#6f9160",
+   "#87a673",
+   "#bcd3a6"
+  ],
+  "purple": [
+   "#2c1248",
+   "#4c2379",
+   "#7b3fa8",
+   "#a45fc6",
+   "#d193e2"
+  ]
+ },
+ "rim_labels": {
+  "steel_cap": "Steel + hub cap",
+  "beadlock": "Beadlock",
+  "deep_dish": "Deep dish",
+  "five_spoke": "Five-spoke alloy",
+  "full_cover": "Formal cover",
+  "mag5": "Five-spoke mag",
+  "mesh": "Cross-lace mesh",
+  "moon": "Moon disc",
+  "rally": "Rally steel",
+  "slot_mag": "Slot mag",
+  "steelie": "Bare steelie",
+  "turbine": "Turbine alloy",
+  "wagon": "Wagon spoke",
+  "wire": "Wire spoke"
+ },
+ "note": "A paint is five colours from dark to light. <Name>_Paint.png marks the body paint texels of <Name>_Atlas.png: value 25*k, k = 1..5 main colour ramp step, 6..10 second colour ramp step, 0 = not paint."
+}

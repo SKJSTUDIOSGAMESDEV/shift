@@ -1,0 +1,2 @@
+name,label,length_m,width_m,height_m,triangles,texture,meshes,materials,light_groups,paint,second_paint,rim_styles,joints
+Muscle_Fastback,Muscle Fastback,4.849,2.222,1.358,26220,2048x1024,12,8,head interior reverse tail turn_l turn_r,red,black,14,hinge_door_l hinge_door_r hinge_hood hinge_trunk pivot_steer_fl wheel_fl wheel_rl pivot_steer_fr wheel_fr wheel_rr steering

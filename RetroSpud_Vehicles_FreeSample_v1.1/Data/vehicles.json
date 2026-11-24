@@ -1,0 +1,196 @@
+{
+ "vehicles": [
+  {
+   "id": "muscle_fastback",
+   "name": "Muscle_Fastback",
+   "label": "Muscle Fastback",
+   "triangles": 26220,
+   "size_m": [
+    2.222,
+    1.358,
+    4.849
+   ],
+   "atlas": [
+    2048,
+    1024
+   ],
+   "materials": [
+    "Muscle_Fastback_Body",
+    "Muscle_Fastback_Light_head",
+    "Muscle_Fastback_Light_interior",
+    "Muscle_Fastback_Light_reverse",
+    "Muscle_Fastback_Light_tail",
+    "Muscle_Fastback_Light_turn_l",
+    "Muscle_Fastback_Light_turn_r",
+    "Muscle_Fastback_Glass"
+   ],
+   "joints": [
+    {
+     "name": "body",
+     "kind": "body",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "hinge_door_l",
+     "kind": "hinge",
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "min": 0,
+     "max": 70,
+     "open": 64
+    },
+    {
+     "name": "hinge_door_r",
+     "kind": "hinge",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "min": 0,
+     "max": 70,
+     "open": 64
+    },
+    {
+     "name": "hinge_hood",
+     "kind": "hinge",
+     "axis": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "min": 0,
+     "max": 62,
+     "open": 55
+    },
+    {
+     "name": "hinge_trunk",
+     "kind": "hinge",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "min": 0,
+     "max": 80,
+     "open": 68
+    },
+    {
+     "name": "pivot_steer_fl",
+     "kind": "steer",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "min": -32.0,
+     "max": 32.0
+    },
+    {
+     "name": "wheel_fl",
+     "kind": "spin",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.3429
+    },
+    {
+     "name": "wheel_rl",
+     "kind": "spin",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.3429
+    },
+    {
+     "name": "pivot_steer_fr",
+     "kind": "steer",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "min": -32.0,
+     "max": 32.0
+    },
+    {
+     "name": "wheel_fr",
+     "kind": "spin",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.3429
+    },
+    {
+     "name": "wheel_rr",
+     "kind": "spin",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "radius_m": 0.3429
+    },
+    {
+     "name": "steering",
+     "kind": "steer_wheel",
+     "axis": [
+      0.0,
+      0.46947,
+      -0.88295
+     ],
+     "min": -540,
+     "max": 540,
+     "ratio": 16
+    }
+   ],
+   "paint": "red",
+   "paint2": "black",
+   "rims": [
+    "beadlock",
+    "deep_dish",
+    "five_spoke",
+    "full_cover",
+    "mag5",
+    "mesh",
+    "moon",
+    "rally",
+    "slot_mag",
+    "steel_cap",
+    "steelie",
+    "turbine",
+    "wagon",
+    "wire"
+   ],
+   "rim_joints": [
+    "wheel_fl",
+    "wheel_fr",
+    "wheel_rl",
+    "wheel_rr"
+   ],
+   "rim_sources": [
+    "wheel_fl",
+    "wheel_fr",
+    "wheel_fl",
+    "wheel_fr"
+   ],
+   "rims_materials": [
+    "Muscle_Fastback_Rims_Body",
+    "Muscle_Fastback_Rims_Cutout"
+   ]
+  }
+ ]
+}

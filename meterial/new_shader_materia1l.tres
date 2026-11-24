@@ -1,0 +1,40 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b72muo3biexs6"]
+
+[ext_resource type="Shader" uid="uid://dk71kpombxrdm" path="res://world/world_desrt.gdshader" id="1_apopx"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_n7oj7"]
+frequency = 1.0
+
+[sub_resource type="NoiseTexture3D" id="NoiseTexture3D_n7oj7"]
+noise = SubResource("FastNoiseLite_n7oj7")
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_apopx")
+shader_parameter/noise_tex = SubResource("NoiseTexture3D_n7oj7")
+shader_parameter/macro_scale = 0.018
+shader_parameter/medium_scale = 0.14
+shader_parameter/crack_scale = 0.38
+shader_parameter/grain_scale = 3.6
+shader_parameter/asphalt_sunbleached = Color(0.24, 0.22, 0.2, 1)
+shader_parameter/asphalt_dark_tracks = Color(0.14, 0.13, 0.13, 1)
+shader_parameter/crack_tar_color = Color(0.06, 0.06, 0.06, 1)
+shader_parameter/tire_track_strength = 1.0
+shader_parameter/crack_strength = 1.0
+shader_parameter/crack_width = 0.05000000074506
+shader_parameter/double_center_line = false
+shader_parameter/center_line_color = Color(0.86, 0.64, 0.18, 1)
+shader_parameter/side_line_color = Color(0.76, 0.73, 0.67, 1)
+shader_parameter/center_line_width = 0.022
+shader_parameter/dash_frequency = 0.75
+shader_parameter/dash_ratio = 0.42
+shader_parameter/side_line_offset = 0.4
+shader_parameter/side_line_width = 0.015
+shader_parameter/paint_chip_wear = 0.52
+shader_parameter/sand_light = Color(0.84, 0.65, 0.42, 1)
+shader_parameter/sand_dark = Color(0.68, 0.47, 0.28, 1)
+shader_parameter/wind_direction = Vector2(0.85, 0.52)
+shader_parameter/sand_edge_width = 0.61500002758256
+shader_parameter/sand_edge_jagged = 0.370000017575
+shader_parameter/sand_drift_across_road = 0.3270000155325
+shader_parameter/bump_strength = 0.5

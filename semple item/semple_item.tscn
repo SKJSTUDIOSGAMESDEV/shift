@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://d0mb0e568l3jg"]
+
+[ext_resource type="Script" uid="uid://dm3pohjmxfjd5" path="res://semple_item.gd" id="1_o3jav"]
+
+[node name="semple item" type="RigidBody3D" unique_id=259670901]
+script = ExtResource("1_o3jav")
+item_name = "Fuel Can"

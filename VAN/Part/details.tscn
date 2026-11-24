@@ -51,9 +51,10 @@ points = PackedVector3Array(1.4187112, 0.33, 0.7463664, -2.1997318, 0.92024064, 
 points = PackedVector3Array(-2.2001677, 1.8900672, -0.8646208, -2.2001677, 1.8900672, 0.8753121, 1.5363033, 1.9756712, 0.7896439, 0.9657497, 1.8900672, -0.80756545, 1.5363033, 1.4052013, -0.5507312, 1.5363033, 1.4052013, 0.84669924, -2.1431923, 1.9394834, -0.83868426, -2.124523, 1.9369757, 0.8408768, 0.92304665, 1.9384009, -0.7799016, 1.5363033, 1.9756712, 0.84669924)
 
 [node name="DETAILS" type="RigidBody3D" unique_id=199994867]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, 0)
 script = ExtResource("1_py7es")
+part_type = 16
 part_name = "Van"
-part_type = "D"
 
 [node name="DETAILS" type="MeshInstance3D" parent="." unique_id=1150345388]
 mesh = SubResource("ArrayMesh_l6rx5")

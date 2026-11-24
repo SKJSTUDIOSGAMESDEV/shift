@@ -51,8 +51,9 @@ points = PackedVector3Array(-1.9114373, 0.48611888, -0.9880945, 1.4365215, 0.917
 points = PackedVector3Array(-1.9111205, 0.5046293, 0.9850163, 1.4366108, 0.9176384, 1.0220047, 1.4919885, 0.91146827, 1.0220047, -1.8553687, 0.47377858, 1.0220047, 1.8433377, 0.47377858, 0.9850163, -1.5657583, 0.8929578, 0.9850163, 1.8556854, 0.47377858, 1.0220047, 1.566075, 0.8929578, 0.9850163, -1.4916719, 0.91146827, 1.0220047)
 
 [node name="ARCH_FLARES" type="RigidBody3D" unique_id=929237225]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, 0)
 script = ExtResource("1_h8vam")
-part_type = "AF"
+part_type = 9
 
 [node name="ARCH_FLARES" type="MeshInstance3D" parent="." unique_id=1100253747]
 mesh = SubResource("ArrayMesh_npkg0")

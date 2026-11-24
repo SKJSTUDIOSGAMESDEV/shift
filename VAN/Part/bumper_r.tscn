@@ -48,9 +48,10 @@ shadow_mesh = SubResource("ArrayMesh_fyqyx")
 points = PackedVector3Array(-2.2038498, 0.63519543, 0.995, -2.3684132, 0.41990307, -0.94263154, -2.375, 0.4379964, -0.16748133, -2.1901646, 0.41335702, 1.001546, -2.2038498, 0.63519543, -0.995, -2.37, 0.63145244, 0.96131283, -2.1901646, 0.41335702, -1.001546, -2.37, 0.63145244, -0.96131283, -2.3684132, 0.41990307, 0.94263154, -2.375, 0.59972966, 0.15588914, -2.375, 0.4379964, 0.15588914)
 
 [node name="BUMPER_R" type="RigidBody3D" unique_id=970104154]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, 0)
 script = ExtResource("1_terwq")
+part_type = 7
 part_name = "Van bumper"
-part_type = "B_R"
 
 [node name="BUMPER_R" type="MeshInstance3D" parent="." unique_id=1040572253]
 mesh = SubResource("ArrayMesh_sjxyh")

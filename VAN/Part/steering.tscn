@@ -52,18 +52,20 @@ points = PackedVector3Array(0.14737937, -0.0062016454, 0.13876599, -0.02310551, 
 
 [node name="STEERING" type="RigidBody3D" unique_id=1804940718]
 script = ExtResource("1_s4vke")
+part_type = 11
 
 [node name="STEERING" type="MeshInstance3D" parent="." unique_id=1239048779]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0813632, 1.2445623, -0.52)
+transform = Transform3D(-3.2483893e-08, 2.9248632e-08, -1, -0.057266057, 0.9983607, 3.1060914e-08, 0.9983607, 0.057266057, -3.0755743e-08, -0.0018280745, 0.286322, 0.01666975)
 mesh = SubResource("ArrayMesh_in008")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=345166217]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0813632, 1.2445623, -0.52)
+transform = Transform3D(-3.2483893e-08, 2.9248632e-08, -1, -0.057266057, 0.9983607, 3.1060914e-08, 0.9983607, 0.057266057, -3.0755743e-08, -0.0018280745, 0.286322, 0.01666975)
 shape = SubResource("ConvexPolygonShape3D_gg2gk")
 
 [node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=156480486]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0813632, 1.2445623, -0.52)
+transform = Transform3D(-3.2483893e-08, 2.9248632e-08, -1, -0.057266057, 0.9983607, 3.1060914e-08, 0.9983607, 0.057266057, -3.0755743e-08, -0.0018280745, 0.286322, 0.01666975)
 shape = SubResource("ConvexPolygonShape3D_gipkl")
 
 [node name="STEERING2" type="Node3D" parent="." unique_id=1833211564]
 physics_interpolation_mode = 2
+transform = Transform3D(-3.2483893e-08, 2.9248632e-08, -1, -0.057266057, 0.9983607, 3.1060914e-08, 0.9983607, 0.057266057, -3.0755743e-08, -0.52182806, -0.8942778, -1.1341927)

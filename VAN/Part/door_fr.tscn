@@ -49,6 +49,7 @@ shadow_mesh = SubResource("ArrayMesh_86r50")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_r6rm5"]
 resource_name = "material_23"
+blend_mode = 1
 cull_mode = 2
 albedo_texture = ExtResource("3_pmjrb")
 roughness = 0.0
@@ -177,9 +178,10 @@ points = PackedVector3Array(1.3384691, 1.0932194, 0.9959346, 0.43160748, 1.11704
 points = PackedVector3Array(0.50563145, 1.4448397, 0.9835233, 1.3721902, 1.1171055, 0.95179266, 0.43160748, 1.1171055, 0.96236956, 0.43160748, 1.8780167, 0.77218443, 1.3721902, 1.1593913, 1.0046523, 1.3616023, 1.423658, 0.8356209, 0.50563145, 1.7300553, 0.9306886, 1.0550106, 1.6983216, 0.90955967, 0.44895136, 1.1317215, 0.99999994, 1.3510143, 1.4658662, 0.8884308, 1.0234307, 1.8462055, 0.7510307, 0.82262695, 1.8674647, 0.8461481, 0.5162194, 1.8780167, 0.8461481, 0.8438029, 1.4237356, 0.9835233, 1.0550106, 1.8991208, 0.77218443, 0.47463855, 1.681404, 0.93546337, 1.3404262, 1.3813722, 0.8461729, 0.4951355, 1.9097505, 0.7616075, 1.0339266, 1.212229, 1.004677, 1.1528717, 1.6885648, 0.8778539, 0.50563145, 1.6559582, 0.9518175)
 
 [node name="DOOR_FR" type="RigidBody3D" unique_id=490399468]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, 0)
 script = ExtResource("1_favlp")
+part_type = 2
 part_name = "Van door"
-part_type = "door"
 is_door = true
 
 [node name="DOOR_FR_DETAILS" type="MeshInstance3D" parent="." unique_id=1491137318]
@@ -199,3 +201,7 @@ shape = SubResource("ConvexPolygonShape3D_lf8fu")
 
 [node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=1182856088]
 shape = SubResource("ConvexPolygonShape3D_bivnj")
+
+[node name="DoorHinge" type="Marker3D" parent="." unique_id=636734371]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.37077, 1.1092254, 0.97651976)
+gizmo_extents = 13.6

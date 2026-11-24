@@ -25,8 +25,11 @@ enum PartType {
 	 WHEEL_RL,
 	 WHEEL_RR,
 	 WS_FRAME,
-	WHEELHOUSE, 
-	
+	WHEELHOUSE,
+	Hood,
+	Trunk,  
+	car_door_L,
+	car_door_R,
 	
 }
 

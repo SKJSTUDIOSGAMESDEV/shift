@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dkauki726wkch"]
+
+[ext_resource type="Script" uid="uid://y4pooku0sojp" path="res://world/assate/Repir.gd" id="1_1mgtu"]
+
+[node name="ripayer" type="Node3D" unique_id=238532534]
+script = ExtResource("1_1mgtu")

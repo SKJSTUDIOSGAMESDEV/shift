@@ -1,0 +1,26 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://snltxft0rymr"]
+
+[ext_resource type="Shader" uid="uid://bnvugxbjbhh26" path="res://world/sand.gdshader" id="1_3agdf"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_yjbub"]
+frequency = 1.0
+
+[sub_resource type="NoiseTexture3D" id="NoiseTexture3D_vtkk2"]
+noise = SubResource("FastNoiseLite_yjbub")
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_3agdf")
+shader_parameter/noise_3d = SubResource("NoiseTexture3D_vtkk2")
+shader_parameter/macro_noise_scale = 0.022
+shader_parameter/detail_noise_scale = 1.5
+shader_parameter/grain_noise_scale = 10.0
+shader_parameter/base_sand_color = Color(0.66, 0.51, 0.34, 1)
+shader_parameter/crest_sand_color = Color(0.47843137, 0.34901962, 0.23137255, 1)
+shader_parameter/shadow_sand_color = Color(0.48, 0.35, 0.23, 1)
+shader_parameter/wind_direction = Vector2(2.505, 1.35)
+shader_parameter/ripple_frequency = 0.5
+shader_parameter/ripple_warp = 3.0
+shader_parameter/bump_strength = 1.5
+shader_parameter/sand_roughness = 1.0
+shader_parameter/sun_glint_strength = 1.0
