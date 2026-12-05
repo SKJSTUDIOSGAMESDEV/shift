@@ -1,0 +1,14 @@
+name: Get Itch API Key
+on:
+  workflow_dispatch:
+
+jobs:
+  login:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get Itch Login URL
+        run: |
+          wget -q https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default -O butler.zip
+          unzip -q butler.zip
+          chmod +x butler
+          timeout 45s ./butler login || true
