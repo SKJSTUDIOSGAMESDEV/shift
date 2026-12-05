@@ -1,4 +1,4 @@
-name: Play Store Release Build
+name: Build Release APK
 
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ env:
   GAME_NAME: "DesertSurvival"
 
 jobs:
-  release-build:
+  build-apk:
     runs-on: ubuntu-latest
 
     steps:
@@ -38,7 +38,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: 4. Install Android SDK 36 & Configure Project
+      - name: 4. Install Android SDK & Configure Keystore
         env:
           B64: ${{ secrets.KEYSTORE_B64 }}
           ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
@@ -52,12 +52,11 @@ jobs:
           rm cmdtools.zip
 
           yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
-          "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.1.0" "ndk;28.1.13356709" "cmake;3.22.1"
+          "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.1.0"
 
           echo "ANDROID_HOME=$SDK_DIR" >> $GITHUB_ENV
           echo "ANDROID_SDK_ROOT=$SDK_DIR" >> $GITHUB_ENV
           echo "$SDK_DIR/platform-tools" >> $GITHUB_PATH
-          echo "$SDK_DIR/cmdline-tools/latest/bin" >> $GITHUB_PATH
 
           mkdir -p ~/.config/godot
           for CFG in editor_settings-4.tres editor_settings-4.8.tres; do
@@ -68,18 +67,18 @@ jobs:
           EOF
           done
 
-          # ETC2/ASTC compression enable karna
+          # ETC2/ASTC texture compression ON karna
           if ! grep -q "import_etc2_astc" project.godot; then
             printf '\n[rendering]\n\ntextures/vram_compression/import_etc2_astc=true\n' >> project.godot
           else
             sed -i 's|^textures/vram_compression/import_etc2_astc=.*|textures/vram_compression/import_etc2_astc=true|g' project.godot
           fi
 
-          # Keystore decode & verify karna
-          echo "$B64" | tr -d '\n\r ' | base64 --decode > "$PWD/release.keystore"
-          keytool -list -keystore "$PWD/release.keystore" -storepass "$PASS" -alias "$ALIAS" > /dev/null
+          # Purana android/build hata dein (Standard APK ke liye zaroori nahi)
+          rm -rf android/build
 
-          # Purani keystore/gradle lines hata kar fresh clean lines inject karna
+          # Keystore decode aur preset update karna (Gradle OFF, APK Format)
+          echo "$B64" | tr -d '\n\r ' | base64 --decode > "$PWD/release.keystore"
           sed -i '/^keystore\/release/d' export_presets.cfg
           sed -i '/^gradle_build\/use_gradle_build/d' export_presets.cfg
           sed -i '/^gradle_build\/export_format/d' export_presets.cfg
@@ -88,33 +87,21 @@ jobs:
           keystore/release="$PWD/release.keystore"
           keystore/release_user="$ALIAS"
           keystore/release_password="$PASS"
-          gradle_build/use_gradle_build=true
-          gradle_build/export_format=1
+          gradle_build/use_gradle_build=false
+          gradle_build/export_format=0
           EOF
 
-      - name: 5. Re-import Textures for Android (ETC2/ASTC)
+      - name: 5. Re-import Textures (ETC2/ASTC)
         run: |
           godot --headless --import || true
 
-      - name: 6. Export Signed Play Store AAB
+      - name: 6. Export Signed Release APK
         run: |
           mkdir -p build
-          rm -rf android/build
-          mkdir -p android/build
-          unzip -q -o ~/.local/share/godot/export_templates/${TEMPLATE_DIR}/android_source.zip -d android/build
-          touch android/build/.gdignore
-          echo "4.8.beta5" > android/build/.build_version
-          godot --headless --export-release "Android" build/${GAME_NAME}.aab
-
-      - name: 7. Export Signed Android APK
-        run: |
-          sed -i 's|^gradle_build/export_format=1|gradle_build/export_format=0|g' export_presets.cfg
           godot --headless --export-release "Android" build/${GAME_NAME}.apk
 
-      - name: 8. Upload Both AAB & APK
+      - name: 7. Upload Release APK
         uses: actions/upload-artifact@v5
         with:
-          name: PlayStore-AAB-And-APK
-          path: |
-            build/${GAME_NAME}.aab
-            build/${GAME_NAME}.apk
+          name: DesertSurvival-Release-APK
+          path: build/${GAME_NAME}.apk
