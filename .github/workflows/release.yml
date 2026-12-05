@@ -38,7 +38,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: 4. Install Android SDK & Configure Keystore
+      - name: 4. Install Android SDK 36 & Configure Keystore
         env:
           B64: ${{ secrets.KEYSTORE_B64 }}
           ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
@@ -52,7 +52,7 @@ jobs:
           rm cmdtools.zip
 
           yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
-          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.1.0" "ndk;28.1.13356709" "cmake;3.22.1"
 
           mkdir -p ~/.config/godot
           cat <<EOF > ~/.config/godot/editor_settings-4.8.tres
@@ -61,19 +61,30 @@ jobs:
           export/android/android_sdk_path = "$ANDROID_SDK_ROOT"
           EOF
 
+          # Keystore decode karna
           echo "$B64" | tr -d '\n\r ' | base64 --decode > release.keystore
-          sed -i 's|keystore/release=""|keystore/release="release.keystore"|g' export_presets.cfg
-          sed -i "s|keystore/release_user=\"\"|keystore/release_user=\"$ALIAS\"|g" export_presets.cfg
-          sed -i "s|keystore/release_password=\"\"|keystore/release_password=\"$PASS\"|g" export_presets.cfg
-          sed -i 's|gradle_build/export_format=0|gradle_build/export_format=1|g' export_presets.cfg
+          cp export_presets.cfg export_presets.cfg.bak
+
+          # Keystore details configure karna (chahe empty ho ya pehle se kuch likha ho)
+          sed -i 's|^keystore/release=.*|keystore/release="release.keystore"|g' export_presets.cfg
+          sed -i "s|^keystore/release_user=.*|keystore/release_user=\"$ALIAS\"|g" export_presets.cfg
+          sed -i "s|^keystore/release_password=.*|keystore/release_password=\"$PASS\"|g" export_presets.cfg
 
       - name: 5. Export Signed Play Store AAB
         run: |
           mkdir -p build
+          sed -i 's|^gradle_build/export_format=.*|gradle_build/export_format=1|g' export_presets.cfg
           godot --headless --verbose --export-release "Android" build/${GAME_NAME}.aab
 
-      - name: 6. Upload Play Store AAB
+      - name: 6. Export Signed Android APK
+        run: |
+          sed -i 's|^gradle_build/export_format=.*|gradle_build/export_format=0|g' export_presets.cfg
+          godot --headless --verbose --export-release "Android" build/${GAME_NAME}.apk
+
+      - name: 7. Upload Both AAB & APK
         uses: actions/upload-artifact@v5
         with:
-          name: PlayStore-Release-AAB
-          path: build/${GAME_NAME}.aab
+          name: PlayStore-AAB-And-APK
+          path: |
+            build/${GAME_NAME}.aab
+            build/${GAME_NAME}.apk
