@@ -104,4 +104,5 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: DesertSurvival-Release-APK
-          path: build/${GAME_NAME}.apk
+          path: build/*.apk
+          
