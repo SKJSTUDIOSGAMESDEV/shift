@@ -48,7 +48,7 @@ jobs:
           mv ~/android-sdk/cmdline-tools/cmdline-tools ~/android-sdk/cmdline-tools/latest
 
           yes | ~/android-sdk/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null
-          ~/android-sdk/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          ~/android-sdk/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.1.0"
 
           echo "${{ secrets.KEYSTORE_B64 }}" | base64 --decode > release.keystore
 
