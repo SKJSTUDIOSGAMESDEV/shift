@@ -76,6 +76,7 @@ jobs:
           [gd_resource type="EditorSettings" format=3]
           [resource]
           export/android/android_sdk_path = "$SDK_DIR"
+          export/android/build/automatically_delete_build_directory = true
           EOF
           done
 
@@ -86,13 +87,8 @@ jobs:
             sed -i 's|^textures/vram_compression/import_etc2_astc=.*|textures/vram_compression/import_etc2_astc=true|g' project.godot
           fi
 
-          # Agar android/build template nahi hai toh automatically extract karein (AAB & AdMob ke liye zaroori)
-          if [ ! -f "android/build/build.gradle" ]; then
-            mkdir -p android/build
-            unzip -q ~/.local/share/godot/export_templates/${TEMPLATE_DIR}/android_source.zip -d android/build
-            touch android/build/.gdignore
-          fi
-          chmod +x android/build/gradlew || true
+          # Purana android/build hata dein taaki Godot khud fresh build directory setup kare
+          rm -rf android/build
 
           # Format set karna (1 = AAB, 0 = APK)
           if [ "${{ inputs.build_format }}" = "aab" ]; then
