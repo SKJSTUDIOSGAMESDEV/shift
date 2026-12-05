@@ -2,13 +2,17 @@ name: Build Release APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ main, master ]
+    inputs:
+      upload_itch:
+        description: 'Kya itch.io par bhi upload karna hai? (Tick = Yes)'
+        type: boolean
+        default: false
 
 env:
-  GODOT_VER: "4.8-beta5"
-  TEMPLATE_DIR: "4.8.beta5"
+  GODOT_VERSION: "4.8-beta5"
   GAME_NAME: "DesertSurvival"
+  ITCH_USER: "skj-studio"
+  ITCH_PROJECT: "desert-survive-mobile-game"
 
 jobs:
   build-apk:
@@ -16,93 +20,74 @@ jobs:
 
     steps:
       - name: 1. Download Project
-        uses: actions/checkout@v5
-        with:
-          lfs: true
+        uses: actions/checkout@v4
 
       - name: 2. Install Godot 4.8-beta5 & Export Templates
         run: |
-          wget -q https://github.com/godotengine/godot-builds/releases/download/${GODOT_VER}/Godot_v${GODOT_VER}_linux.x86_64.zip
-          unzip -q Godot_v${GODOT_VER}_linux.x86_64.zip
-          sudo mv Godot_v${GODOT_VER}_linux.x86_64 /usr/local/bin/godot
-          sudo chmod +x /usr/local/bin/godot
+          wget -q https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip
+          unzip -q Godot_v${GODOT_VERSION}_linux.x86_64.zip
+          mv Godot_v${GODOT_VERSION}_linux.x86_64 /usr/local/bin/godot
+          chmod +x /usr/local/bin/godot
 
-          mkdir -p ~/.local/share/godot/export_templates/${TEMPLATE_DIR}
-          wget -q https://github.com/godotengine/godot-builds/releases/download/${GODOT_VER}/Godot_v${GODOT_VER}_export_templates.tpz
-          unzip -q Godot_v${GODOT_VER}_export_templates.tpz
-          mv templates/* ~/.local/share/godot/export_templates/${TEMPLATE_DIR}/
+          mkdir -p ~/.local/share/godot/export_templates/4.8.beta5
+          wget -q https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz
+          unzip -q Godot_v${GODOT_VERSION}_export_templates.tpz
+          mv templates/* ~/.local/share/godot/export_templates/4.8.beta5/
 
       - name: 3. Setup Java 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
       - name: 4. Install Android SDK & Configure Keystore
-        env:
-          B64: ${{ secrets.KEYSTORE_B64 }}
-          ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
-          PASS: ${{ secrets.KEYSTORE_PASS }}
         run: |
-          SDK_DIR="$HOME/android-sdk"
-          mkdir -p "$SDK_DIR/cmdline-tools"
-          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdtools.zip
-          unzip -q cmdtools.zip -d "$SDK_DIR/cmdline-tools"
-          mv "$SDK_DIR/cmdline-tools/cmdline-tools" "$SDK_DIR/cmdline-tools/latest"
-          rm cmdtools.zip
+          mkdir -p ~/android-sdk/cmdline-tools
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          unzip -q commandlinetools-linux-11076708_latest.zip -d ~/android-sdk/cmdline-tools
+          mv ~/android-sdk/cmdline-tools/cmdline-tools ~/android-sdk/cmdline-tools/latest
 
-          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
-          "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.1.0"
+          yes | ~/android-sdk/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null
+          ~/android-sdk/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
-          echo "ANDROID_HOME=$SDK_DIR" >> $GITHUB_ENV
-          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> $GITHUB_ENV
-          echo "$SDK_DIR/platform-tools" >> $GITHUB_PATH
+          echo "${{ secrets.KEYSTORE_B64 }}" | base64 --decode > release.keystore
 
           mkdir -p ~/.config/godot
-          for CFG in editor_settings-4.tres editor_settings-4.8.tres; do
-            cat <<EOF > ~/.config/godot/$CFG
+          cat <<EOF > ~/.config/godot/editor_settings-4.8.tres
           [gd_resource type="EditorSettings" format=3]
           [resource]
-          export/android/android_sdk_path = "$SDK_DIR"
-          EOF
-          done
-
-          # ETC2/ASTC texture compression ON karna
-          if ! grep -q "import_etc2_astc" project.godot; then
-            printf '\n[rendering]\n\ntextures/vram_compression/import_etc2_astc=true\n' >> project.godot
-          else
-            sed -i 's|^textures/vram_compression/import_etc2_astc=.*|textures/vram_compression/import_etc2_astc=true|g' project.godot
-          fi
-
-          # Purana android/build hata dein (Standard APK ke liye zaroori nahi)
-          rm -rf android/build
-
-          # Keystore decode aur preset update karna (Gradle OFF, APK Format)
-          echo "$B64" | tr -d '\n\r ' | base64 --decode > "$PWD/release.keystore"
-          sed -i '/^keystore\/release/d' export_presets.cfg
-          sed -i '/^gradle_build\/use_gradle_build/d' export_presets.cfg
-          sed -i '/^gradle_build\/export_format/d' export_presets.cfg
-
-          cat <<EOF >> export_presets.cfg
-          keystore/release="$PWD/release.keystore"
-          keystore/release_user="$ALIAS"
-          keystore/release_password="$PASS"
-          gradle_build/use_gradle_build=false
-          gradle_build/export_format=0
+          export/android/android_sdk_path = "$HOME/android-sdk"
+          export/android/debug_keystore = "$PWD/release.keystore"
+          export/android/debug_keystore_user = "${{ secrets.KEYSTORE_ALIAS }}"
+          export/android/debug_keystore_pass = "${{ secrets.KEYSTORE_PASS }}"
           EOF
 
       - name: 5. Re-import Textures (ETC2/ASTC)
         run: |
+          sed -i 's/rendering\/textures\/vram_compression\/import_etc2_astc=false/rendering\/textures\/vram_compression\/import_etc2_astc=true/g' project.godot
           godot --headless --import || true
 
       - name: 6. Export Signed Release APK
         run: |
           mkdir -p build
-          godot --headless --export-release "Android" build/${GAME_NAME}.apk
+          sed -i 's|keystore/release=""|keystore/release="'"$PWD"'/release.keystore"|g' export_presets.cfg
+          sed -i 's|keystore/release_user=""|keystore/release_user="${{ secrets.KEYSTORE_ALIAS }}"|g' export_presets.cfg
+          sed -i 's|keystore/release_password=""|keystore/release_password="${{ secrets.KEYSTORE_PASS }}"|g' export_presets.cfg
+          godot --headless --export-release "Android" "build/${GAME_NAME}.apk"
 
-      - name: 7. Upload Release APK
+      - name: 7. Upload Release APK to GitHub
         uses: actions/upload-artifact@v5
         with:
           name: DesertSurvival-Release-APK
           path: build/*.apk
-          
+          retention-days: 3
+
+      - name: 8. Push APK directly to itch.io
+        if: ${{ inputs.upload_itch == true }}
+        env:
+          BUTLER_API_KEY: ${{ secrets.ITCH_API_KEY }}
+        run: |
+          wget -q https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default -O butler.zip
+          unzip -q butler.zip
+          chmod +x butler
+          ./butler push build/${GAME_NAME}.apk ${ITCH_USER}/${ITCH_PROJECT}:android
