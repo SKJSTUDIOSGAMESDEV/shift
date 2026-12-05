@@ -179,7 +179,10 @@ class SmoothTouchScroll extends ScrollContainer:
 # ==========================================
 # MAIN SMARTPHONE OS CONTROLLER
 # ==========================================
-const MEDIA_FOLDER_NAME := "SKJ desert survival Media"
+const ROOT_FOLDER_NAME := "DriveBeyondHorizon"
+const MEDIA_FOLDER_NAME := "DriveBeyondHorizon/Media"
+const MUSIC_FOLDER_NAME := "DriveBeyondHorizon/Music"
+const MEDIA_ENC_KEY := "DBH_SKJ_Studio_2026_SecureKey!"
 
 var player: CharacterBody3D = null
 var phone_panel: PanelContainer = null
@@ -246,6 +249,12 @@ var ig_monetized: bool = false
 
 var tw_followers: int = 1
 var pending_creator_balance: int = 0
+var pending_usd_balance: float = 0.0
+var yt_paid_views: int = 0
+var ig_paid_views: int = 0
+const USD_PER_1K_VIEWS: float = 5.0
+const USD_TO_INR_RATE: float = 96.0
+const PAYTM_FEE_RATE: float = 0.05
 var bank_transactions: Array[String] = ["+ ₹40,000 Initial Account Balance"]
 
 var yt_posts: Array[Dictionary] = []
@@ -354,6 +363,7 @@ var _call_status_lbl: Label = null
 var _help_call_active: bool = false
 var _scan_res_vbox: VBoxContainer = null
 var _bank_bal_lbl: Label = null
+var _bank_usd_lbl: Label = null
 var _bank_pend_lbl: Label = null
 var _bank_fd_lbl: Label = null
 var _bank_stock_vbox: VBoxContainer = null
@@ -448,36 +458,77 @@ func _create_black_fallback_texture() -> void:
 	_black_fallback_tex = ImageTexture.create_from_image(img)
 
 
-func _get_media_storage_dir() -> String:
+func _get_external_root() -> String:
 	if OS.has_feature("android"):
-		var ext_dir := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES)
-		if ext_dir != "":
-			return ext_dir.path_join(MEDIA_FOLDER_NAME)
-	return "user://%s" % MEDIA_FOLDER_NAME
+		var ext_root := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS).get_base_dir()
+		if ext_root == "" or not DirAccess.dir_exists_absolute(ext_root):
+			ext_root = "/storage/emulated/0"
+		return ext_root.path_join(ROOT_FOLDER_NAME)
+	return "user://%s" % ROOT_FOLDER_NAME
+
+
+func _get_media_storage_dir() -> String:
+	return _get_external_root().path_join("Media")
+
+
+func get_external_music_dir() -> String:
+	return _get_external_root().path_join("Music")
 
 
 func _ensure_media_storage_dir() -> String:
+	if OS.has_feature("android"):
+		OS.request_permissions()
+	var root_p := _get_external_root()
 	var dir_path := _get_media_storage_dir()
-	if not DirAccess.dir_exists_absolute(dir_path):
-		DirAccess.make_dir_recursive_absolute(dir_path)
-	if not DirAccess.dir_exists_absolute("user://%s" % MEDIA_FOLDER_NAME):
-		DirAccess.make_dir_recursive_absolute("user://%s" % MEDIA_FOLDER_NAME)
+	var mus_path := get_external_music_dir()
+	for d in [root_p, dir_path, mus_path]:
+		if not DirAccess.dir_exists_absolute(d):
+			DirAccess.make_dir_recursive_absolute(d)
 	return dir_path
+
+
+func _save_encrypted_png(file_path: String, img: Image) -> bool:
+	if img == null or img.is_empty():
+		return false
+	var buf := img.save_png_to_buffer()
+	var f := FileAccess.open_encrypted_with_pass(file_path, FileAccess.WRITE, MEDIA_ENC_KEY)
+	if f != null:
+		f.store_buffer(buf)
+		f.close()
+		return true
+	return false
+
+
+func _load_encrypted_png(file_path: String) -> ImageTexture:
+	if file_path == "" or not FileAccess.file_exists(file_path):
+		return null
+	var f := FileAccess.open_encrypted_with_pass(file_path, FileAccess.READ, MEDIA_ENC_KEY)
+	if f != null:
+		var buf := f.get_buffer(f.get_length())
+		f.close()
+		var img := Image.new()
+		if img.load_png_from_buffer(buf) == OK and not img.is_empty():
+			return ImageTexture.create_from_image(img)
+	return null
 
 
 func _resolve_media_tex(file_path: String, fallback_tex: Texture2D) -> Texture2D:
 	if file_path != "" and FileAccess.file_exists(file_path):
+		if file_path.ends_with(".enc"):
+			var enc_tex := _load_encrypted_png(file_path)
+			return enc_tex if enc_tex != null else _black_fallback_tex
 		var img := Image.load_from_file(file_path)
 		if img != null and not img.is_empty():
 			return ImageTexture.create_from_image(img)
 		return _black_fallback_tex
 	elif file_path != "":
-		# Agar user ne folder ya file delete kar di hai toh black screen dikhegi
 		return _black_fallback_tex
 	return fallback_tex if fallback_tex != null else _black_fallback_tex
 
 
 func _load_existing_media_from_storage() -> void:
+	saved_photos.clear()
+	saved_videos.clear()
 	var dir_path := _ensure_media_storage_dir()
 	var dir := DirAccess.open(dir_path)
 	if dir == null:
@@ -487,18 +538,17 @@ func _load_existing_media_from_storage() -> void:
 	while fn != "":
 		if not dir.current_is_dir():
 			var full_p := dir_path.path_join(fn)
-			if fn.begins_with("PHOTO_") and fn.ends_with(".png"):
-				var img := Image.load_from_file(full_p)
-				if img != null and not img.is_empty():
+			if fn.begins_with("PHOTO_") and (fn.ends_with(".enc") or fn.ends_with(".png")):
+				var tex := _load_encrypted_png(full_p) if fn.ends_with(".enc") else null
+				if tex != null:
 					saved_photos.append({
-						"tex": ImageTexture.create_from_image(img),
+						"tex": tex,
 						"file_path": full_p,
-						"size_mb": snappedf(float(FileAccess.get_file_as_bytes(full_p).size()) / (1024.0 * 1024.0) + 1.5, 0.1)
+						"size_mb": 2.8
 					})
-			elif fn.begins_with("VIDEO_") and fn.ends_with(".png"):
-				var vimg := Image.load_from_file(full_p)
-				if vimg != null and not vimg.is_empty():
-					var vtex := ImageTexture.create_from_image(vimg)
+			elif fn.begins_with("VIDEO_") and (fn.ends_with(".enc") or fn.ends_with(".png")):
+				var vtex := _load_encrypted_png(full_p) if fn.ends_with(".enc") else null
+				if vtex != null:
 					saved_videos.append({
 						"title": fn.get_basename(),
 						"frames": [vtex],
@@ -508,6 +558,44 @@ func _load_existing_media_from_storage() -> void:
 					})
 		fn = dir.get_next()
 	dir.list_dir_end()
+
+
+func clear_all_media_and_state() -> void:
+	saved_photos.clear()
+	saved_videos.clear()
+	yt_posts.clear()
+	insta_posts.clear()
+	tweets.clear()
+	published_games.clear()
+	fd_deposits.clear()
+	yt_subscribers = 0
+	yt_total_views = 0
+	yt_paid_views = 0
+	yt_monetized = false
+	ig_followers = 0
+	ig_total_views = 0
+	ig_paid_views = 0
+	ig_monetized = false
+	tw_followers = 1
+	pending_creator_balance = 0
+	pending_usd_balance = 0.0
+	upload_queue.clear()
+	_yt_selected_media.clear()
+	_insta_selected_media.clear()
+	_watching_yt_idx = -1
+	_watching_ig_idx = -1
+	_playing_clip_idx = -1
+	var dir_path := _get_media_storage_dir()
+	var dir := DirAccess.open(dir_path)
+	if dir != null:
+		dir.list_dir_begin()
+		var fn := dir.get_next()
+		while fn != "":
+			if not dir.current_is_dir():
+				dir.remove(fn)
+			fn = dir.get_next()
+		dir.list_dir_end()
+	refresh_all_ui_after_load()
 
 
 func _build_notification_audio() -> void:
@@ -1317,9 +1405,24 @@ func _refresh_published_games() -> void:
 
 func _build_bank_page() -> void:
 	var pg := VBoxContainer.new(); pg.set_anchors_preset(Control.PRESET_FULL_RECT); pg.add_theme_constant_override("separation", 4); pg.visible = false; screen_box.add_child(pg); app_pages["bank"] = pg
-	_bank_bal_lbl = Label.new(); _bank_bal_lbl.text = "BANK: ₹%d" % player.player_money; _bank_bal_lbl.add_theme_font_size_override("font_size", 12); _bank_bal_lbl.add_theme_color_override("font_color", Color(0.45, 1.0, 0.65)); pg.add_child(_bank_bal_lbl)
-	_bank_pend_lbl = Label.new(); _bank_pend_lbl.text = "Pending Payout: ₹0"; _bank_pend_lbl.add_theme_font_size_override("font_size", 9); pg.add_child(_bank_pend_lbl)
-	var w_btn: Button = _btn("💵 WITHDRAW PENDING EARNINGS", Color(0.10, 0.42, 0.22), Color(0.45, 1.0, 0.65), 9, pg); _bind_tap(w_btn, func():
+	_bank_bal_lbl = Label.new(); _bank_bal_lbl.text = "PAYTM BANK: ₹%d" % player.player_money; _bank_bal_lbl.add_theme_font_size_override("font_size", 12); _bank_bal_lbl.add_theme_color_override("font_color", Color(0.45, 1.0, 0.65)); pg.add_child(_bank_bal_lbl)
+	_bank_usd_lbl = Label.new(); _bank_usd_lbl.text = "Creator USD: $0.00 (1K Views = $5 = ₹480)"; _bank_usd_lbl.add_theme_font_size_override("font_size", 9); _bank_usd_lbl.add_theme_color_override("font_color", Color(0.45, 0.88, 1.0)); pg.add_child(_bank_usd_lbl)
+	_bank_pend_lbl = Label.new(); _bank_pend_lbl.text = "Live/Game Pending: ₹0"; _bank_pend_lbl.add_theme_font_size_override("font_size", 9); pg.add_child(_bank_pend_lbl)
+	var paytm_btn: Button = _btn("💸 PAYTM CONVERT $ -> ₹ (5% Fee)", Color(0.06, 0.34, 0.68), Color(0.35, 0.88, 1.0), 9, pg); _bind_tap(paytm_btn, func():
+		if pending_usd_balance >= 1.0:
+			var usd_amt: float = pending_usd_balance
+			var gross_inr: float = usd_amt * USD_TO_INR_RATE
+			var fee_inr: float = gross_inr * PAYTM_FEE_RATE
+			var net_inr: int = int(round(gross_inr - fee_inr))
+			pending_usd_balance = 0.0
+			player.add_money(net_inr)
+			bank_transactions.insert(0, "+ ₹%d Paytm ($%.1f - ₹%d fee)" % [net_inr, usd_amt, int(round(fee_inr))])
+			add_notification("💸 Paytm Converted $%.1f -> +₹%d!" % [usd_amt, net_inr], true)
+			_refresh_bank_ui()
+		else:
+			player.show_toast("❌ Minimum $1.00 chahiye (1K views = $5)", Color(1.0, 0.35, 0.35))
+	)
+	var w_btn: Button = _btn("💵 WITHDRAW PENDING ₹ EARNINGS", Color(0.10, 0.42, 0.22), Color(0.45, 1.0, 0.65), 9, pg); _bind_tap(w_btn, func():
 		if pending_creator_balance > 0:
 			var a: int = pending_creator_balance; pending_creator_balance = 0; player.add_money(a)
 			bank_transactions.insert(0, "+ ₹%d Creator Payout" % a); add_notification("🏦 +₹%d withdrawn to Bank!" % a, true); _refresh_bank_ui()
@@ -1338,8 +1441,9 @@ func log_bank_expense(desc: String, amount: int) -> void:
 	bank_transactions.insert(0, "- ₹%d %s" % [amount, desc])
 
 func _refresh_bank_ui() -> void:
-	if is_instance_valid(_bank_bal_lbl): _bank_bal_lbl.text = "BANK BALANCE: ₹%d" % player.player_money
-	if is_instance_valid(_bank_pend_lbl): _bank_pend_lbl.text = "Creator/App Pending: ₹%d" % pending_creator_balance
+	if is_instance_valid(_bank_bal_lbl): _bank_bal_lbl.text = "PAYTM BANK: ₹%d" % player.player_money
+	if is_instance_valid(_bank_usd_lbl): _bank_usd_lbl.text = "USD Wallet: $%.2f (~₹%d @ 5%% fee)" % [pending_usd_balance, int(round(pending_usd_balance * USD_TO_INR_RATE * (1.0 - PAYTM_FEE_RATE)))]
+	if is_instance_valid(_bank_pend_lbl): _bank_pend_lbl.text = "Live/Game Pending: ₹%d" % pending_creator_balance
 	if is_instance_valid(_bank_fd_lbl): _bank_fd_lbl.text = "Active FDs: %d (+25%% in 2m)" % fd_deposits.size()
 	if is_instance_valid(_bank_stock_vbox):
 		for ch in _bank_stock_vbox.get_children(): ch.queue_free()
@@ -1423,8 +1527,8 @@ func _build_camera_page() -> void:
 			img = await player.capture_clean_viewport_image()
 		if img != null and not img.is_empty():
 			var dir_path := _ensure_media_storage_dir()
-			var file_path := dir_path.path_join("PHOTO_%d.png" % Time.get_unix_time_from_system())
-			img.save_png(file_path)
+			var file_path := dir_path.path_join("PHOTO_%d.enc" % Time.get_unix_time_from_system())
+			_save_encrypted_png(file_path, img)
 			var tex: ImageTexture = ImageTexture.create_from_image(img)
 			saved_photos.append({ "tex": tex, "file_path": file_path, "size_mb": snappedf(randf_range(2.2, 5.4), 0.1) })
 			_cam_preview.texture = tex
@@ -1494,10 +1598,10 @@ func _stop_recording_and_reopen_phone() -> void:
 		var dur: float = float(_rec_frames.size()) / maxf(player.video_record_fps, 1.0)
 		var dir_path := _ensure_media_storage_dir()
 		var clip_name := "VIDEO_%d" % Time.get_unix_time_from_system()
-		var file_path := dir_path.path_join("%s.png" % clip_name)
+		var file_path := dir_path.path_join("%s.enc" % clip_name)
 		var first_img := _rec_frames[0].get_image()
 		if first_img != null and not first_img.is_empty():
-			first_img.save_png(file_path)
+			_save_encrypted_png(file_path, first_img)
 		saved_videos.insert(0, { "title": "Clip #%d" % (saved_videos.size() + 1), "frames": _rec_frames.duplicate(), "file_path": file_path, "duration": dur, "size_mb": snappedf(maxf(4.5, dur * 2.8), 0.1) })
 		add_notification("🎥 Saved to %s (%.1fs)!" % [MEDIA_FOLDER_NAME, dur], true)
 	_rec_frames.clear()
@@ -1745,33 +1849,33 @@ func _process(delta: float) -> void:
 				if is_instance_valid(_live_status_lbl):
 					_live_status_lbl.text = "🔴 LIVE (%s) | 👁 %d | 💰 ₹%d | 📶 %.0f MB Left" % [_live_platform, _live_viewers, _live_earned, data_balance_mb]
 
-	# 4. YOUTUBE POSTS: REAL-TIME COMMENTS + SUBSCRIBER MULTIPLIER (FASTER & BIGGER GROWTH)
-	var yt_fame_mult: float = 1.0 + (float(yt_subscribers) / 250.0)
+	# 4. YOUTUBE POSTS: CONTROLLED GROWTH + 1K VIEWS = $5 (Paytm Convert)
+	var yt_fame_mult: float = clampf(1.0 + (float(yt_subscribers) / 2500.0), 1.0, 3.0)
 	for idx_y in range(yt_posts.size()):
 		var p: Dictionary = yt_posts[idx_y]
 		if bool(p["expired"]): continue
 		p["age"] = float(p["age"]) + delta
-		if float(p["age"]) >= 720.0: p["expired"] = true; continue
+		# Video 3 minute (180s) baad naturally viral hona band ho jayegi
+		if float(p["age"]) >= 180.0:
+			p["expired"] = true
+			continue
 
 		var boost_mult: float = 1.0
 		if float(p.get("boost_timer", 0.0)) > 0.0:
 			p["boost_timer"] = maxf(0.0, float(p["boost_timer"]) - delta)
-			boost_mult = 2.5 + float(p.get("boost_power", 1.0)) * 0.8
+			boost_mult = 2.0
 
-		# Turant upload ke baad se hi subscribers ke hisaab se views, likes aur comments aayenge!
-		p["sim_accum"] = float(p["sim_accum"]) + delta * yt_fame_mult * boost_mult
-		if float(p["sim_accum"]) >= 3.2:
+		p["sim_accum"] = float(p["sim_accum"]) + delta
+		if float(p["sim_accum"]) >= 4.0:
 			p["sim_accum"] = 0.0
-			var scale_bonus: int = maxi(1, int(round(yt_fame_mult)))
-			var vg: int = randi_range(2, 6) * scale_bonus * (2 if boost_mult > 1.0 else 1)
+			var vg: int = int(round(randi_range(12, 45) * yt_fame_mult * boost_mult))
 			p["views"] = int(p["views"]) + vg
 			yt_total_views += vg
 
 			if randf() < 0.65:
-				p["likes"] = int(p["likes"]) + maxi(1, int(round(scale_bonus * 0.6)))
+				p["likes"] = int(p["likes"]) + maxi(1, int(vg * 0.08))
 
-			# Real-time AI Comment on YouTube Post!
-			if randf() < 0.55:
+			if randf() < 0.45:
 				var cmts_arr: Array = p["comments"]
 				var new_cmt := DesertSocialDB.get_random_yt_comment()
 				cmts_arr.insert(0, new_cmt)
@@ -1780,51 +1884,56 @@ func _process(delta: float) -> void:
 				if current_app == "youtube" and _watching_yt_idx == idx_y:
 					_open_yt_watch(idx_y)
 
-			if randf() < 0.45:
-				var s_gain := randi_range(1, 3) * scale_bonus
+			if randf() < 0.35:
+				var s_gain := maxi(1, int(vg / 25))
 				yt_subscribers += s_gain
-				if bool(p.get("has_links", false)) and randf() < 0.45:
-					ig_followers += maxi(1, int(s_gain * 0.5))
+				if bool(p.get("has_links", false)) and randf() < 0.35:
+					ig_followers += maxi(1, int(s_gain * 0.4))
 					tw_followers += 1
 
 			if not yt_monetized and yt_subscribers >= 1000 and yt_total_views >= 1000:
 				yt_monetized = true
 				add_notification("🎉 YouTube Monetized (1K Subs & 1K Views)!", true)
 
-			if yt_monetized:
-				var rev_rs: int = maxi(45, int(vg * 12))
-				p["earned"] = int(p["earned"]) + rev_rs
-				pending_creator_balance += rev_rs
+			# Exact 1,000 Views = $5 (Paytm se ₹480 mein convert hoga)
+			var unpaid_yt: int = yt_total_views - yt_paid_views
+			if yt_monetized and unpaid_yt >= 1000:
+				var k_blocks: int = int(unpaid_yt / 1000)
+				var usd_earned: float = float(k_blocks) * USD_PER_1K_VIEWS
+				yt_paid_views += k_blocks * 1000
+				pending_usd_balance += usd_earned
+				p["earned"] = int(p["earned"]) + int(round(usd_earned * USD_TO_INR_RATE))
+				add_notification("💵 YouTube +$%.0f (1K Views) -> Paytm Bank!" % usd_earned, true)
 
 			if current_app == "youtube":
 				_refresh_youtube_feed()
 
-	# 5. INSTAGRAM POSTS: REAL-TIME COMMENTS + FOLLOWER MULTIPLIER
-	var ig_fame_mult: float = 1.0 + (float(ig_followers) / 250.0)
+	# 5. INSTAGRAM POSTS: CONTROLLED GROWTH + 1K VIEWS = $5 (Paytm Convert)
+	var ig_fame_mult: float = clampf(1.0 + (float(ig_followers) / 2500.0), 1.0, 3.0)
 	for idx_i in range(insta_posts.size()):
 		var ig: Dictionary = insta_posts[idx_i]
 		if bool(ig["expired"]): continue
 		ig["age"] = float(ig["age"]) + delta
-		if float(ig["age"]) >= 720.0: ig["expired"] = true; continue
+		if float(ig["age"]) >= 180.0:
+			ig["expired"] = true
+			continue
 
 		var ig_boost: float = 1.0
 		if float(ig.get("boost_timer", 0.0)) > 0.0:
 			ig["boost_timer"] = maxf(0.0, float(ig["boost_timer"]) - delta)
-			ig_boost = 2.5 + float(ig.get("boost_power", 1.0)) * 0.8
+			ig_boost = 2.0
 
-		ig["sim_accum"] = float(ig["sim_accum"]) + delta * ig_fame_mult * ig_boost
-		if float(ig["sim_accum"]) >= 3.2:
+		ig["sim_accum"] = float(ig["sim_accum"]) + delta
+		if float(ig["sim_accum"]) >= 4.0:
 			ig["sim_accum"] = 0.0
-			var ig_bonus: int = maxi(1, int(round(ig_fame_mult)))
-			var ivg: int = randi_range(2, 6) * ig_bonus * (2 if ig_boost > 1.0 else 1)
+			var ivg: int = int(round(randi_range(12, 45) * ig_fame_mult * ig_boost))
 			ig["views"] = int(ig["views"]) + ivg
 			ig_total_views += ivg
 
 			if randf() < 0.70:
-				ig["likes"] = int(ig["likes"]) + maxi(1, int(round(ig_bonus * 0.7)))
+				ig["likes"] = int(ig["likes"]) + maxi(1, int(ivg * 0.10))
 
-			# Real-time AI Comment on Instagram Post!
-			if randf() < 0.55:
+			if randf() < 0.45:
 				var ig_cmts: Array = ig["comments"]
 				var new_ig_cmt := DesertSocialDB.get_random_insta_comment()
 				ig_cmts.insert(0, new_ig_cmt)
@@ -1833,21 +1942,25 @@ func _process(delta: float) -> void:
 				if current_app == "instagram" and _watching_ig_idx == idx_i:
 					_open_ig_watch(idx_i)
 
-			if randf() < 0.42:
-				var f_gain := randi_range(1, 3) * ig_bonus
+			if randf() < 0.35:
+				var f_gain := maxi(1, int(ivg / 25))
 				ig_followers += f_gain
-				if bool(ig.get("has_links", false)) and randf() < 0.40:
-					yt_subscribers += maxi(1, int(f_gain * 0.5))
+				if bool(ig.get("has_links", false)) and randf() < 0.35:
+					yt_subscribers += maxi(1, int(f_gain * 0.4))
 					tw_followers += 1
 
 			if not ig_monetized and ig_followers >= 1000:
 				ig_monetized = true
 				add_notification("🎉 Instagram Monetized (1K Followers)!", true)
 
-			if ig_monetized:
-				var ig_rs: int = maxi(40, int(ivg * 10))
-				ig["earned"] = int(ig["earned"]) + ig_rs
-				pending_creator_balance += ig_rs
+			var unpaid_ig: int = ig_total_views - ig_paid_views
+			if ig_monetized and unpaid_ig >= 1000:
+				var ig_blocks: int = int(unpaid_ig / 1000)
+				var ig_usd: float = float(ig_blocks) * USD_PER_1K_VIEWS
+				ig_paid_views += ig_blocks * 1000
+				pending_usd_balance += ig_usd
+				ig["earned"] = int(ig["earned"]) + int(round(ig_usd * USD_TO_INR_RATE))
+				add_notification("💵 Instagram +$%.0f (1K Views) -> Paytm Bank!" % ig_usd, true)
 
 			if current_app == "instagram":
 				_refresh_instagram_feed()

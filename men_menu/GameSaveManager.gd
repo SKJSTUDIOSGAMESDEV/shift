@@ -5,7 +5,8 @@ extends Node
 # Android / Google Play Safe + Zero Fall-Through World Persistence
 # ==========================================
 
-const SAVE_DIR := "user://saves/"
+const ROOT_FOLDER_NAME := "DriveBeyondHorizon"
+const SAVE_ENC_KEY := "DBH_SKJ_Studio_2026_SecureKey!"
 const SETTINGS_PATH := "user://game_settings.cfg"
 const MAX_SLOTS := 3
 
@@ -32,9 +33,33 @@ func _ready() -> void:
 	apply_settings_to_engine()
 
 
+func get_external_base_dir() -> String:
+	if OS.has_feature("android"):
+		var ext_root := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS).get_base_dir()
+		if ext_root == "" or not DirAccess.dir_exists_absolute(ext_root):
+			ext_root = "/storage/emulated/0"
+		return ext_root.path_join(ROOT_FOLDER_NAME)
+	return "user://%s" % ROOT_FOLDER_NAME
+
+
+func get_save_dir() -> String:
+	return get_external_base_dir().path_join("Saves")
+
+
+func get_media_dir() -> String:
+	return get_external_base_dir().path_join("Media")
+
+
+func get_music_dir() -> String:
+	return get_external_base_dir().path_join("Music")
+
+
 func _ensure_save_dir() -> void:
-	if not DirAccess.dir_exists_absolute(SAVE_DIR):
-		DirAccess.make_dir_recursive_absolute(SAVE_DIR)
+	if OS.has_feature("android"):
+		OS.request_permissions()
+	for d in [get_external_base_dir(), get_save_dir(), get_media_dir(), get_music_dir()]:
+		if not DirAccess.dir_exists_absolute(d):
+			DirAccess.make_dir_recursive_absolute(d)
 
 
 # ==========================================
@@ -93,7 +118,7 @@ func apply_settings_to_engine() -> void:
 # 2. SLOT HELPERS
 # ==========================================
 func get_slot_path(slot_idx: int) -> String:
-	return "%sslot_%d.json" % [SAVE_DIR, slot_idx]
+	return get_save_dir().path_join("slot_%d.enc" % slot_idx)
 
 
 func has_save_slot(slot_idx: int) -> bool:
@@ -104,7 +129,7 @@ func get_slot_summary(slot_idx: int) -> Dictionary:
 	var path: String = get_slot_path(slot_idx)
 	if not FileAccess.file_exists(path):
 		return { "exists": false }
-	var f: FileAccess = FileAccess.open(path, FileAccess.READ)
+	var f: FileAccess = FileAccess.open_encrypted_with_pass(path, FileAccess.READ, SAVE_ENC_KEY)
 	if f == null:
 		return { "exists": false }
 	var txt: String = f.get_as_text()
@@ -119,6 +144,30 @@ func delete_save_slot(slot_idx: int) -> void:
 	var path: String = get_slot_path(slot_idx)
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(path)
+	_wipe_media_folder()
+
+
+func delete_all_saves_and_media() -> void:
+	for s in range(1, MAX_SLOTS + 1):
+		var sp := get_slot_path(s)
+		if FileAccess.file_exists(sp):
+			DirAccess.remove_absolute(sp)
+	_wipe_media_folder()
+	pending_load_data.clear()
+	_ensure_save_dir()
+
+
+func _wipe_media_folder() -> void:
+	var m_dir := get_media_dir()
+	var dir := DirAccess.open(m_dir)
+	if dir != null:
+		dir.list_dir_begin()
+		var fn := dir.get_next()
+		while fn != "":
+			if not dir.current_is_dir():
+				dir.remove(fn)
+			fn = dir.get_next()
+		dir.list_dir_end()
 
 
 func _serialize_social_posts(posts: Variant) -> Array:
@@ -321,6 +370,9 @@ func save_full_game(slot_idx: int = -1) -> bool:
 				"ig_monetized": bool(ps.get("ig_monetized")),
 				"tw_followers": _to_int(ps.get("tw_followers"), 1),
 				"pending_creator": _to_int(ps.get("pending_creator_balance"), 0),
+				"pending_usd": _to_float(ps.get("pending_usd_balance"), 0.0),
+				"yt_paid_views": _to_int(ps.get("yt_paid_views"), 0),
+				"ig_paid_views": _to_int(ps.get("ig_paid_views"), 0),
 				"bank_transactions": ps.get("bank_transactions") if ps.get("bank_transactions") != null else [],
 				"yt_posts": _serialize_social_posts(ps.get("yt_posts")),
 				"insta_posts": _serialize_social_posts(ps.get("insta_posts")),
@@ -350,7 +402,7 @@ func save_full_game(slot_idx: int = -1) -> bool:
 			data["world_seed"] = _to_int(ch.get("world_seed"), 104729)
 			break
 
-	var f: FileAccess = FileAccess.open(get_slot_path(active_slot), FileAccess.WRITE)
+	var f: FileAccess = FileAccess.open_encrypted_with_pass(get_slot_path(active_slot), FileAccess.WRITE, SAVE_ENC_KEY)
 	if f == null:
 		return false
 	f.store_string(JSON.stringify(data, "\t"))
@@ -507,6 +559,9 @@ func apply_pending_save_to_world() -> void:
 			ps.set("ig_monetized", bool(ph_data.get("ig_monetized", false)))
 			ps.set("tw_followers", _to_int(ph_data.get("tw_followers"), 1))
 			ps.set("pending_creator_balance", _to_int(ph_data.get("pending_creator"), 0))
+			ps.set("pending_usd_balance", _to_float(ph_data.get("pending_usd"), 0.0))
+			ps.set("yt_paid_views", _to_int(ph_data.get("yt_paid_views"), 0))
+			ps.set("ig_paid_views", _to_int(ph_data.get("ig_paid_views"), 0))
 
 			var tx_list: Array[String] = []
 			if typeof(ph_data.get("bank_transactions")) == TYPE_ARRAY:

@@ -965,7 +965,8 @@ func spawn_amazon_delivery_in_front(prod: Dictionary) -> void:
 
 func _scan_mp3_tracks() -> void:
 	_mp3_tracks.clear()
-	for folder in [music_folder_path, "user://music"]:
+	var ext_music := "/storage/emulated/0/DriveBeyondHorizon/Music" if OS.has_feature("android") else "user://DriveBeyondHorizon/Music"
+	for folder in [ext_music, music_folder_path, "user://music"]:
 		var dir := DirAccess.open(folder)
 		if dir != null:
 			dir.list_dir_begin()
@@ -2795,9 +2796,16 @@ func _build_settings_panel() -> void:
 
 	var save_b := Button.new()
 	save_b.text = " SAVE "
-	save_b.custom_minimum_size = Vector2(72, 32)
+	save_b.custom_minimum_size = Vector2(68, 32)
 	_bind_touch_button(save_b, _on_save_pressed)
 	hdr.add_child(save_b)
+
+	var del_save_b := Button.new()
+	del_save_b.text = " DEL SAVE "
+	del_save_b.custom_minimum_size = Vector2(84, 32)
+	del_save_b.add_theme_color_override("font_color", Color(1.0, 0.35, 0.35))
+	_bind_touch_button(del_save_b, _on_delete_full_save_pressed)
+	hdr.add_child(del_save_b)
 
 	var close_b := Button.new()
 	close_b.text = " CLOSE "
@@ -4324,6 +4332,18 @@ func animate_crosshair(expand: bool, duration: float = 0.2) -> void:
 func _on_save_pressed() -> void:
 	var gsm := get_node_or_null("/root/GameSaveManager")
 	if gsm != null and gsm.call("save_full_game"):
-		_show_feedback("✅ Game Saved!", Color(0.35, 1.0, 0.55))
+		_show_feedback("✅ Game Saved (Encrypted)!", Color(0.35, 1.0, 0.55))
 	else:
 		_show_feedback("❌ Save Failed!", Color(1.0, 0.35, 0.35))
+
+
+func _on_delete_full_save_pressed() -> void:
+	var gsm := get_node_or_null("/root/GameSaveManager")
+	if gsm != null and gsm.has_method("delete_all_saves_and_media"):
+		gsm.call("delete_all_saves_and_media")
+	if is_instance_valid(_phone_system):
+		_phone_system.clear_all_media_and_state()
+	_show_feedback("🗑️ Pura Save, Images & Videos Delete Ho Gaye!", Color(1.0, 0.45, 0.35))
+	await get_tree().create_timer(0.8).timeout
+	if get_tree() != null:
+		get_tree().reload_current_scene()
