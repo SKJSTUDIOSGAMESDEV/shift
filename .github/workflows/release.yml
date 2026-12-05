@@ -38,7 +38,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: 4. Install Android SDK 36 & Configure Project/Keystore
+      - name: 4. Install Android SDK 36 & Configure Project
         env:
           B64: ${{ secrets.KEYSTORE_B64 }}
           ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
@@ -68,18 +68,17 @@ jobs:
           EOF
           done
 
-          # 1. project.godot mein ETC2/ASTC Texture Compression ON karna
+          # ETC2/ASTC compression enable karna
           if ! grep -q "import_etc2_astc" project.godot; then
             printf '\n[rendering]\n\ntextures/vram_compression/import_etc2_astc=true\n' >> project.godot
           else
             sed -i 's|^textures/vram_compression/import_etc2_astc=.*|textures/vram_compression/import_etc2_astc=true|g' project.godot
           fi
 
-          # 2. Gradle Build ke liye Android Build Template install karna
-          mkdir -p android/build
-          unzip -q -o ~/.local/share/godot/export_templates/${TEMPLATE_DIR}/android_source.zip -d android/build
+          # Purana android/build hata dein taaki Godot khud fresh setup kare
+          rm -rf android/build
 
-          # 3. Keystore decode aur export_presets.cfg mein Use Gradle Build ON karna
+          # Keystore aur Gradle Build configure karna
           echo "$B64" | tr -d '\n\r ' | base64 --decode > release.keystore
           sed -i 's|^keystore/release=.*|keystore/release="release.keystore"|g' export_presets.cfg
           sed -i "s|^keystore/release_user=.*|keystore/release_user=\"$ALIAS\"|g" export_presets.cfg
@@ -98,6 +97,7 @@ jobs:
 
       - name: 7. Export Signed Android APK
         run: |
+          rm -rf android/build
           sed -i 's|^gradle_build/export_format=.*|gradle_build/export_format=0|g' export_presets.cfg
           godot --headless --verbose --export-release "Android" build/${GAME_NAME}.apk
 
