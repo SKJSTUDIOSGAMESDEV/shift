@@ -1,10 +1,17 @@
-name: Build Release APK
+name: Build Release AAB / APK
 
 on:
   workflow_dispatch:
     inputs:
+      build_format:
+        description: 'Format chunein (aab = Play Store, apk = Phone Install)'
+        type: choice
+        options:
+          - aab
+          - apk
+        default: 'aab'
       upload_itch:
-        description: 'Kya itch.io par bhi upload karna hai? (Tick = Yes)'
+        description: 'Kya itch.io par bhi upload karna hai? (Sirf APK ke liye)'
         type: boolean
         default: false
 
@@ -16,7 +23,7 @@ env:
   ITCH_PROJECT: "desert-survive-mobile-game"
 
 jobs:
-  build-apk:
+  build-release:
     runs-on: ubuntu-latest
 
     steps:
@@ -37,13 +44,14 @@ jobs:
           unzip -q Godot_v${GODOT_VER}_export_templates.tpz
           mv templates/* ~/.local/share/godot/export_templates/${TEMPLATE_DIR}/
 
-      - name: 3. Setup Java 17
+      - name: 3. Setup Java 17 & Gradle Cache
         uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
+          cache: 'gradle'
 
-      - name: 4. Install Android SDK & Configure Keystore
+      - name: 4. Install Android SDK & Configure Gradle + Keystore
         env:
           B64: ${{ secrets.KEYSTORE_B64 }}
           ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
@@ -79,41 +87,57 @@ jobs:
             sed -i 's|^textures/vram_compression/import_etc2_astc=.*|textures/vram_compression/import_etc2_astc=true|g' project.godot
           fi
 
-          # Purana android/build hata dein (Standard APK ke liye zaroori nahi)
-          rm -rf android/build
+          # Agar android/build template nahi hai toh automatically extract karein (AAB & AdMob ke liye zaroori)
+          if [ ! -f "android/build/build.gradle" ]; then
+            mkdir -p android/build
+            unzip -q ~/.local/share/godot/export_templates/${TEMPLATE_DIR}/android_source.zip -d android/build
+            touch android/build/.gdignore
+          fi
+          chmod +x android/build/gradlew || true
 
-          # Keystore decode aur preset update karna (Gradle OFF, APK Format)
+          # Format set karna (1 = AAB, 0 = APK)
+          if [ "${{ inputs.build_format }}" = "aab" ]; then
+            FMT_CODE=1
+          else
+            FMT_CODE=0
+          fi
+
+          # Keystore decode aur Gradle preset update karna
           echo "$B64" | tr -d '\n\r ' | base64 --decode > "$PWD/release.keystore"
           sed -i '/^keystore\/release/d' export_presets.cfg
           sed -i '/^gradle_build\/use_gradle_build/d' export_presets.cfg
           sed -i '/^gradle_build\/export_format/d' export_presets.cfg
+          sed -i '/^gradle_build\/compress_native_libraries/d' export_presets.cfg
 
           cat <<EOF >> export_presets.cfg
           keystore/release="$PWD/release.keystore"
           keystore/release_user="$ALIAS"
           keystore/release_password="$PASS"
-          gradle_build/use_gradle_build=false
-          gradle_build/export_format=0
+          gradle_build/use_gradle_build=true
+          gradle_build/export_format=$FMT_CODE
+          gradle_build/compress_native_libraries=true
           EOF
 
       - name: 5. Re-import Textures (ETC2/ASTC)
         run: |
           godot --headless --import || true
 
-      - name: 6. Export Signed Release APK
+      - name: 6. Export Signed Release (${{ inputs.build_format }})
         run: |
           mkdir -p build
-          godot --headless --export-release "Android" build/${GAME_NAME}.apk
+          EXT="${{ inputs.build_format }}"
+          godot --headless --export-release "Android" build/${GAME_NAME}.${EXT}
+          ls -lh build/
 
-      - name: 7. Upload Release APK
+      - name: 7. Upload Release Artifact (${{ inputs.build_format }})
         uses: actions/upload-artifact@v5
         with:
-          name: DesertSurvival-Release-APK
-          path: build/*.apk
+          name: DesertSurvival-Release-${{ inputs.build_format }}
+          path: build/*
           retention-days: 3
 
       - name: 8. Push APK directly to itch.io
-        if: ${{ inputs.upload_itch == true }}
+        if: ${{ inputs.upload_itch == true && inputs.build_format == 'apk' }}
         env:
           BUTLER_API_KEY: ${{ secrets.ITCH_API_KEY }}
         run: |
