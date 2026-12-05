@@ -515,6 +515,7 @@ func _find_small_target_item(target: Object) -> SimpleItem:
 				return cur as SimpleItem
 			cur = cur.get_parent()
 			hops += 1
+		return null
 
 	if is_inside_tree():
 		var best_it: SimpleItem = null
