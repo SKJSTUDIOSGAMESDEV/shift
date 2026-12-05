@@ -75,15 +75,22 @@ jobs:
             sed -i 's|^textures/vram_compression/import_etc2_astc=.*|textures/vram_compression/import_etc2_astc=true|g' project.godot
           fi
 
-          # Purana android/build hata dein taaki Godot khud fresh setup kare
-          rm -rf android/build
+          # Keystore decode & verify karna
+          echo "$B64" | tr -d '\n\r ' | base64 --decode > "$PWD/release.keystore"
+          keytool -list -keystore "$PWD/release.keystore" -storepass "$PASS" -alias "$ALIAS" > /dev/null
 
-          # Keystore aur Gradle Build configure karna
-          echo "$B64" | tr -d '\n\r ' | base64 --decode > release.keystore
-          sed -i 's|^keystore/release=.*|keystore/release="release.keystore"|g' export_presets.cfg
-          sed -i "s|^keystore/release_user=.*|keystore/release_user=\"$ALIAS\"|g" export_presets.cfg
-          sed -i "s|^keystore/release_password=.*|keystore/release_password=\"$PASS\"|g" export_presets.cfg
-          sed -i 's|^gradle_build/use_gradle_build=.*|gradle_build/use_gradle_build=true|g' export_presets.cfg
+          # Purani keystore/gradle lines hata kar fresh clean lines inject karna
+          sed -i '/^keystore\/release/d' export_presets.cfg
+          sed -i '/^gradle_build\/use_gradle_build/d' export_presets.cfg
+          sed -i '/^gradle_build\/export_format/d' export_presets.cfg
+
+          cat <<EOF >> export_presets.cfg
+          keystore/release="$PWD/release.keystore"
+          keystore/release_user="$ALIAS"
+          keystore/release_password="$PASS"
+          gradle_build/use_gradle_build=true
+          gradle_build/export_format=1
+          EOF
 
       - name: 5. Re-import Textures for Android (ETC2/ASTC)
         run: |
@@ -92,14 +99,17 @@ jobs:
       - name: 6. Export Signed Play Store AAB
         run: |
           mkdir -p build
-          sed -i 's|^gradle_build/export_format=.*|gradle_build/export_format=1|g' export_presets.cfg
-          godot --headless --verbose --export-release "Android" build/${GAME_NAME}.aab
+          rm -rf android/build
+          mkdir -p android/build
+          unzip -q -o ~/.local/share/godot/export_templates/${TEMPLATE_DIR}/android_source.zip -d android/build
+          touch android/build/.gdignore
+          echo "4.8.beta5" > android/build/.build_version
+          godot --headless --export-release "Android" build/${GAME_NAME}.aab
 
       - name: 7. Export Signed Android APK
         run: |
-          rm -rf android/build
-          sed -i 's|^gradle_build/export_format=.*|gradle_build/export_format=0|g' export_presets.cfg
-          godot --headless --verbose --export-release "Android" build/${GAME_NAME}.apk
+          sed -i 's|^gradle_build/export_format=1|gradle_build/export_format=0|g' export_presets.cfg
+          godot --headless --export-release "Android" build/${GAME_NAME}.apk
 
       - name: 8. Upload Both AAB & APK
         uses: actions/upload-artifact@v5
