@@ -500,21 +500,25 @@ func _give_ammo_to_player(user: Node, gun_key: String, rounds: int) -> Dictionar
 
 
 func _find_small_target_item(target: Object) -> SimpleItem:
-	var expected_small := _get_matching_small_item_type()
-	if expected_small == -1:
-		return null
+    var expected_small := _get_matching_small_item_type()
+    if expected_small == -1:
+        return null
 
-	if target is Node:
-		var n := target as Node
-		if n is SimpleItem and n != self and (n as SimpleItem).item_type == expected_small:
-			return n as SimpleItem
-		var cur: Node = n.get_parent()
-		var hops := 0
-		while cur != null and hops < 4:
-			if cur is SimpleItem and cur != self and (cur as SimpleItem).item_type == expected_small:
-				return cur as SimpleItem
-			cur = cur.get_parent()
-			hops += 1
+    if target is Node:
+        var n := target as Node
+        if n is SimpleItem and n != self and (n as SimpleItem).item_type == expected_small:
+            return n as SimpleItem
+        var cur: Node = n.get_parent()
+        var hops := 0
+        while cur != null and hops < 4:
+            if cur is SimpleItem and cur != self and (cur as SimpleItem).item_type == expected_small:
+                return cur as SimpleItem
+            cur = cur.get_parent()
+            hops += 1
+
+        # Targeted Node is already an interaction target.
+        # Do not scan the scene for an unrelated nearby can.
+        return null
 
 	# A targeted object is an interaction target, not a signal to scan nearby cans.
 	if target is Node:
