@@ -76,7 +76,7 @@ jobs:
           [gd_resource type="EditorSettings" format=3]
           [resource]
           export/android/android_sdk_path = "$SDK_DIR"
-          export/android/shutdown_adb_on_exit = true
+          export/android/build/automatically_delete_build_directory = true
           EOF
           done
 
@@ -87,10 +87,8 @@ jobs:
             sed -i 's|^textures/vram_compression/import_etc2_astc=.*|textures/vram_compression/import_etc2_astc=true|g' project.godot
           fi
 
-          # Fresh Android Gradle Build Template extract karna (rm -rf ki jagah)
+          # Purana android/build hata dein taaki Godot khud fresh build directory setup kare
           rm -rf android/build
-          mkdir -p android/build
-          unzip -q ~/.local/share/godot/export_templates/${TEMPLATE_DIR}/android_source.zip -d android/build
 
           # Format set karna (1 = AAB, 0 = APK)
           if [ "${{ inputs.build_format }}" = "aab" ]; then
@@ -99,40 +97,21 @@ jobs:
             FMT_CODE=0
           fi
 
-          # Keystore decode
+          # Keystore decode aur Gradle preset update karna
           echo "$B64" | tr -d '\n\r ' | base64 --decode > "$PWD/release.keystore"
+          sed -i '/^keystore\/release/d' export_presets.cfg
+          sed -i '/^gradle_build\/use_gradle_build/d' export_presets.cfg
+          sed -i '/^gradle_build\/export_format/d' export_presets.cfg
+          sed -i '/^gradle_build\/compress_native_libraries/d' export_presets.cfg
 
-          # export_presets.cfg ko safely update karna (Python se taaki section galat na ho)
-          python3 - <<PY
-          import re, os
-
-          with open("export_presets.cfg", "r", encoding="utf-8") as f:
-              text = f.read()
-
-          # Purani keys hatayein
-          for key in ["keystore/release", "keystore/release_user", "keystore/release_password",
-                      "gradle_build/use_gradle_build", "gradle_build/export_format",
-                      "gradle_build/compress_native_libraries"]:
-              text = re.sub(rf'^{re.escape(key)}=.*\n?', '', text, flags=re.MULTILINE)
-
-          extra = (
-              f'keystore/release="{os.getcwd()}/release.keystore"\n'
-              f'keystore/release_user="{os.environ["ALIAS"]}"\n'
-              f'keystore/release_password="{os.environ["PASS"]}"\n'
-              f'gradle_build/use_gradle_build=true\n'
-              f'gradle_build/export_format={FMT_CODE}\n'
-              f'gradle_build/compress_native_libraries=true\n'
-          )
-
-          # [preset.0.options] ke andar add karein
-          if "[preset.0.options]" in text:
-              text = text.replace("[preset.0.options]\n", "[preset.0.options]\n" + extra, 1)
-          else:
-              text += "\n" + extra
-
-          with open("export_presets.cfg", "w", encoding="utf-8") as f:
-              f.write(text)
-          PY
+          cat <<EOF >> export_presets.cfg
+          keystore/release="$PWD/release.keystore"
+          keystore/release_user="$ALIAS"
+          keystore/release_password="$PASS"
+          gradle_build/use_gradle_build=true
+          gradle_build/export_format=$FMT_CODE
+          gradle_build/compress_native_libraries=true
+          EOF
 
       - name: 5. Re-import Textures (ETC2/ASTC)
         run: |
@@ -142,7 +121,7 @@ jobs:
         run: |
           mkdir -p build
           EXT="${{ inputs.build_format }}"
-          godot --headless --verbose --export-release "Android" build/${GAME_NAME}.${EXT}
+          godot --headless --export-release "Android" build/${GAME_NAME}.${EXT}
           ls -lh build/
 
       - name: 7. Upload Release Artifact (${{ inputs.build_format }})
