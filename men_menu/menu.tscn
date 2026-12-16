@@ -12,7 +12,7 @@ grow_vertical = 2
 size_flags_horizontal = 19
 size_flags_vertical = 19
 script = ExtResource("1_0ugav")
-main_game_scene_path = "uid://b43vf0rrkgdhy"
+main_game_scene_path = "uid://oyhgmw5c1sag"
 discord_url = "https://discord.gg/dThvCj7QeG"
 youtube_url = "https://youtube.com/@skj_studio_games?si=L1VNCbtWUNRugeiq"
 itch_io_url = "https://skj-studio.itch.io/"

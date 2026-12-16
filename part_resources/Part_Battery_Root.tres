@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://dqya5wgunnudt"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_xb30q"]
+
+[resource]
+script = ExtResource("1_xb30q")
+part_id = "Part_Battery_Root"
+display_name = "Part_Battery_Root"
+slot_category = "Part_Battery_Root"

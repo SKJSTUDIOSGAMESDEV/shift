@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://b72muo3biexs6"]
 
-[ext_resource type="Shader" uid="uid://dk71kpombxrdm" path="res://world/world_desrt.gdshader" id="1_apopx"]
+[ext_resource type="Shader" uid="uid://dk71kpombxrdm" path="res://World/world_desrt.gdshader" id="1_apopx"]
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_n7oj7"]
 frequency = 1.0

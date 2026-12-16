@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://cqjowcknro8ob"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_gkowh"]
+
+[resource]
+script = ExtResource("1_gkowh")
+part_id = "Cargo_Bed_Tub"
+display_name = "Cargo_Bed_Tub"
+slot_category = "Cargo_Bed_Tub"

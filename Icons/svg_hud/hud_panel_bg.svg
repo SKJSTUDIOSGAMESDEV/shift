@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="220" viewBox="0 0 360 220">
+  <defs>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a202c" stop-opacity="0.86"/>
+      <stop offset="45%" stop-color="#0f131a" stop-opacity="0.91"/>
+      <stop offset="100%" stop-color="#07090d" stop-opacity="0.96"/>
+    </linearGradient>
+    <linearGradient id="bevel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.60"/>
+      <stop offset="30%" stop-color="#64748b" stop-opacity="0.22"/>
+      <stop offset="70%" stop-color="#334155" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#e2e8f0" stop-opacity="0.50"/>
+    </linearGradient>
+    <pattern id="carbon" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#0d1117" fill-opacity="0.18"/>
+      <path d="M0 0h4v4H0zM4 4h4v4H4z" fill="#ffffff" fill-opacity="0.035"/>
+    </pattern>
+  </defs>
+  <rect x="2" y="2" width="356" height="216" rx="14" fill="url(#glass)"/>
+  <rect x="2" y="2" width="356" height="216" rx="14" fill="url(#carbon)"/>
+  <rect x="2" y="2" width="356" height="216" rx="14" fill="none" stroke="url(#bevel)" stroke-width="2"/>
+  <line x1="16" y1="5" x2="344" y2="5" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M10 18 L10 10 L18 10" fill="none" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="2"/>
+  <path d="M350 18 L350 10 L342 10" fill="none" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="2"/>
+  <path d="M10 202 L10 210 L18 210" fill="none" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2"/>
+  <path d="M350 202 L350 210 L342 210" fill="none" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2"/>
+</svg>

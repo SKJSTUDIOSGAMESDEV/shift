@@ -99,6 +99,10 @@ var _spawn_transform: Transform3D = Transform3D.IDENTITY
 # Mini-Map, Compass & Settings Menu
 var _minimap: Control = null
 var _map_click_btn: Button = null
+var _pause_btn: Button = null
+var _pause_menu_overlay: Control = null
+var _pause_menu_panel: PanelContainer = null
+var _is_paused: bool = false
 var _settings_btn: Button = null
 var _settings_hold_t: float = 0.0
 var _settings_holding: bool = false
@@ -109,6 +113,7 @@ var _scope_overlay: Control = null
 var _settings_backdrop: ColorRect = null
 var _settings_panel: PanelContainer = null
 var _settings_cd_ms: int = 0
+var _save_in_progress: bool = false
 
 # Settings State
 var drag_sensitivity: float = 0.005
@@ -242,9 +247,9 @@ class TacticalMiniMap extends Control:
 		var radius := minf(sz.x, sz.y) * 0.5 - 3.0
 
 		draw_circle(center, radius, Color(0.04, 0.06, 0.08, 0.88))
-		draw_arc(center, radius, 0.0, TAU, 56, Color(0.35, 0.85, 0.62, 0.72), 2.0)
-		draw_arc(center, radius * 0.65, 0.0, TAU, 40, Color(0.35, 0.85, 0.62, 0.16), 1.0)
-		draw_arc(center, radius * 0.32, 0.0, TAU, 28, Color(0.35, 0.85, 0.62, 0.12), 1.0)
+		draw_arc(center, radius, 0.0, TAU, 56, Color(1.0, 1.0, 1.0, 0.90), 2.0)
+		draw_arc(center, radius * 0.65, 0.0, TAU, 40, Color(1.0, 1.0, 1.0, 0.22), 1.0)
+		draw_arc(center, radius * 0.32, 0.0, TAU, 28, Color(1.0, 1.0, 1.0, 0.14), 1.0)
 
 		draw_line(center - Vector2(radius, 0), center + Vector2(radius, 0), Color(1, 1, 1, 0.07), 1.0)
 		draw_line(center - Vector2(0, radius), center + Vector2(0, radius), Color(1, 1, 1, 0.07), 1.0)
@@ -1252,6 +1257,7 @@ func _ready() -> void:
 	_hud_layer = CanvasLayer.new()
 	_hud_layer.name = "AAASurvivorHUDLayer"
 	_hud_layer.layer = 120
+	_hud_layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_hud_layer)
 
 	hud = Control.new()
@@ -2197,7 +2203,7 @@ func _build_complete_aaa_hud() -> void:
 
 	var stats_panel := PanelContainer.new()
 	stats_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stats_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.04, 0.05, 0.07, 0.84), Color(0.95, 0.72, 0.28, 0.35), 10, 1))
+	stats_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.04, 0.05, 0.07, 0.45), Color(1.0, 1.0, 1.0, 0.82), 10, 1))
 	tl_wrap.add_child(stats_panel)
 
 	var stats_vbox := VBoxContainer.new()
@@ -2211,7 +2217,7 @@ func _build_complete_aaa_hud() -> void:
 	title_lbl.text = "SURVIVOR"
 	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_lbl.add_theme_font_size_override("font_size", 11)
-	title_lbl.add_theme_color_override("font_color", Color(0.95, 0.78, 0.38))
+	title_lbl.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.98))
 	top_hdr.add_child(title_lbl)
 
 	_money_label = Label.new()
@@ -2310,7 +2316,7 @@ func _build_complete_aaa_hud() -> void:
 	comp_panel.offset_right = 74.0
 	comp_panel.offset_top = 12.0
 	comp_panel.offset_bottom = 38.0
-	comp_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.04, 0.05, 0.07, 0.76), Color(1, 1, 1, 0.18), 6, 1))
+	comp_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.04, 0.05, 0.07, 0.42), Color(1.0, 1.0, 1.0, 0.78), 6, 1))
 	hud.add_child(comp_panel)
 
 	_compass_label = Label.new()
@@ -2333,10 +2339,20 @@ func _build_complete_aaa_hud() -> void:
 	map_box.add_theme_constant_override("separation", 2)
 	hud.add_child(map_box)
 
+	var radar_row := HBoxContainer.new()
+	radar_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	radar_row.alignment = BoxContainer.ALIGNMENT_END
+	radar_row.add_theme_constant_override("separation", 8)
+	map_box.add_child(radar_row)
+
+	_pause_btn = _make_action_btn("InbuiltPauseBtn", "||", Color(0.06, 0.08, 0.12, 0.62), Color(1.0, 1.0, 1.0, 0.92), 16, radar_row)
+	_pause_btn.custom_minimum_size = Vector2(44, 44)
+	_bind_touch_button(_pause_btn, _toggle_pause_menu)
+
 	var radar_holder := Control.new()
 	radar_holder.custom_minimum_size = Vector2(108, 108)
 	radar_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	map_box.add_child(radar_holder)
+	radar_row.add_child(radar_holder)
 
 	var radar := TacticalMiniMap.new()
 	radar.player_ref = self
@@ -2348,28 +2364,8 @@ func _build_complete_aaa_hud() -> void:
 	_map_click_btn.name = "RadarTapButton"
 	_map_click_btn.flat = true
 	_map_click_btn.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_bind_touch_button(_map_click_btn, _toggle_settings_menu)
+	_bind_touch_button(_map_click_btn, _toggle_pause_menu)
 	radar_holder.add_child(_map_click_btn)
-
-	_settings_btn = _make_action_btn("InbuiltSettingsBtn", "SET", Color(0.08, 0.11, 0.16, 0.94), Color(0.95, 0.76, 0.32, 0.90), 11)
-	_settings_btn.anchor_left = 1.0
-	_settings_btn.anchor_right = 1.0
-	_settings_btn.anchor_top = 0.0
-	_settings_btn.offset_left = -206.0
-	_settings_btn.offset_right = -142.0
-	_settings_btn.offset_top = 16.0
-	_settings_btn.offset_bottom = 52.0
-	_bind_touch_hold_button(
-		_settings_btn,
-		func():
-			_settings_holding = true
-			_settings_hold_t = 0.0,
-		func():
-			_settings_holding = false
-			_settings_hold_t = 0.0
-			if is_instance_valid(_settings_btn):
-				_settings_btn.text = "SET"
-	)
 
 	_dist_label = Label.new()
 	_dist_label.text = "0.00 KM"
@@ -2447,7 +2443,7 @@ func _build_complete_aaa_hud() -> void:
 	_weapon_card.offset_right = 150.0
 	_weapon_card.offset_top = -78.0
 	_weapon_card.offset_bottom = -10.0
-	_weapon_card.add_theme_stylebox_override("panel", _make_panel_style(Color(0.04, 0.05, 0.08, 0.84), Color(0.85, 0.88, 0.92, 0.25), 10, 1))
+	_weapon_card.add_theme_stylebox_override("panel", _make_panel_style(Color(0.04, 0.05, 0.08, 0.45), Color(1.0, 1.0, 1.0, 0.80), 10, 1))
 	hud.add_child(_weapon_card)
 
 	var w_vbox := VBoxContainer.new()
@@ -2461,7 +2457,7 @@ func _build_complete_aaa_hud() -> void:
 	_weapon_name_lbl.text = "UNARMED"
 	_weapon_name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_weapon_name_lbl.add_theme_font_size_override("font_size", 12)
-	_weapon_name_lbl.add_theme_color_override("font_color", Color(0.95, 0.78, 0.35))
+	_weapon_name_lbl.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.98))
 	w_top.add_child(_weapon_name_lbl)
 
 	_weapon_ammo_lbl = Label.new()
@@ -2587,6 +2583,7 @@ func _build_complete_aaa_hud() -> void:
 
 	_build_bag_panel()
 	_build_settings_panel()
+	_build_pause_menu_panel()
 	_build_game_over_panel()
 
 
@@ -2997,6 +2994,8 @@ func _toggle_settings_menu() -> void:
 		if is_instance_valid(_bag_panel): _bag_panel.visible = false
 		_settings_panel.move_to_front()
 		_set_fire_held(false)
+	elif _is_paused:
+		_set_game_paused(false)
 
 
 # ==========================================
@@ -4330,8 +4329,16 @@ func animate_crosshair(expand: bool, duration: float = 0.2) -> void:
 
 
 func _on_save_pressed() -> void:
+	if _save_in_progress:
+		return
 	var gsm := get_node_or_null("/root/GameSaveManager")
-	if gsm != null and gsm.call("save_full_game"):
+	if gsm == null or not gsm.has_method("save_full_game"):
+		_show_feedback("❌ Save Manager Missing!", Color(1.0, 0.35, 0.35))
+		return
+	_save_in_progress = true
+	var ok := bool(gsm.call("save_full_game"))
+	_save_in_progress = false
+	if ok:
 		_show_feedback("✅ Game Saved (Encrypted)!", Color(0.35, 1.0, 0.55))
 	else:
 		_show_feedback("❌ Save Failed!", Color(1.0, 0.35, 0.35))
@@ -4347,3 +4354,85 @@ func _on_delete_full_save_pressed() -> void:
 	await get_tree().create_timer(0.8).timeout
 	if get_tree() != null:
 		get_tree().reload_current_scene()
+
+func _build_pause_menu_panel() -> void:
+	_pause_menu_overlay = Control.new()
+	_pause_menu_overlay.name = "PauseMenuOverlay"
+	_pause_menu_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_pause_menu_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	_pause_menu_overlay.z_index = 140
+	_pause_menu_overlay.visible = false
+	hud.add_child(_pause_menu_overlay)
+
+	var bg := ColorRect.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.color = Color(0.02, 0.03, 0.05, 0.72)
+	bg.mouse_filter = Control.MOUSE_FILTER_STOP
+	_pause_menu_overlay.add_child(bg)
+
+	_pause_menu_panel = PanelContainer.new()
+	_pause_menu_panel.anchor_left = 0.5
+	_pause_menu_panel.anchor_right = 0.5
+	_pause_menu_panel.anchor_top = 0.5
+	_pause_menu_panel.anchor_bottom = 0.5
+	_pause_menu_panel.offset_left = -165.0
+	_pause_menu_panel.offset_right = 165.0
+	_pause_menu_panel.offset_top = -148.0
+	_pause_menu_panel.offset_bottom = 148.0
+	_pause_menu_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.05, 0.06, 0.09, 0.94), Color(1.0, 1.0, 1.0, 0.92), 12, 2))
+	_pause_menu_overlay.add_child(_pause_menu_panel)
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 10)
+	_pause_menu_panel.add_child(vb)
+
+	var title := Label.new()
+	title.text = "PAUSED"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_color_override("font_color", Color.WHITE)
+	vb.add_child(title)
+
+	var resume_b := _make_action_btn("PauseResumeBtn", "RESUME", Color(0.95, 0.96, 0.98, 0.94), Color.WHITE, 14, vb)
+	resume_b.custom_minimum_size = Vector2(0, 42)
+	resume_b.add_theme_color_override("font_color", Color(0.06, 0.08, 0.11))
+	_bind_touch_button(resume_b, func(): _set_game_paused(false))
+
+	var settings_b := _make_action_btn("PauseSettingsBtn", "SETTINGS", Color(0.10, 0.12, 0.16, 0.80), Color.WHITE, 14, vb)
+	settings_b.custom_minimum_size = Vector2(0, 42)
+	_bind_touch_button(settings_b, func():
+		if is_instance_valid(_pause_menu_overlay):
+			_pause_menu_overlay.visible = false
+		_toggle_settings_menu()
+	)
+
+	var save_b := _make_action_btn("PauseSaveBtn", "SAVE GAME", Color(0.10, 0.12, 0.16, 0.80), Color.WHITE, 14, vb)
+	save_b.custom_minimum_size = Vector2(0, 42)
+	_bind_touch_button(save_b, _on_save_pressed)
+
+	var exit_b := _make_action_btn("PauseExitBtn", "EXIT", Color(0.24, 0.09, 0.10, 0.90), Color.WHITE, 14, vb)
+	exit_b.custom_minimum_size = Vector2(0, 42)
+	_bind_touch_button(exit_b, func():
+		_on_save_pressed()
+		if get_tree() != null:
+			get_tree().paused = false
+			get_tree().quit()
+	)
+
+
+func _toggle_pause_menu() -> void:
+	_set_game_paused(not _is_paused)
+
+
+func _set_game_paused(paused: bool) -> void:
+	_is_paused = paused
+	_set_fire_held(false)
+	if is_instance_valid(_pause_menu_overlay):
+		_pause_menu_overlay.visible = paused
+		if paused:
+			_pause_menu_overlay.move_to_front()
+	if not paused:
+		if is_instance_valid(_settings_panel): _settings_panel.visible = false
+		if is_instance_valid(_settings_backdrop): _settings_backdrop.visible = false
+	if get_tree() != null:
+		get_tree().paused = paused

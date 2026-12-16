@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://cprxh1xl1rx1e"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_s5hsh"]
+
+[resource]
+script = ExtResource("1_s5hsh")
+part_id = "Part_Front_Decor_Root"
+display_name = "Part_Front_Decor_Root"
+slot_category = "Part_Front_Decor_Root"

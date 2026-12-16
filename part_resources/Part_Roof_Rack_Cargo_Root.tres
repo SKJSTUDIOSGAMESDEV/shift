@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://d2kgai146uk2b"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_f65tb"]
+
+[resource]
+script = ExtResource("1_f65tb")
+part_id = "Part_Roof_Rack_Cargo_Root"
+display_name = "Part_Roof_Rack_Cargo_Root"
+slot_category = "Part_Roof_Rack_Cargo_Root"

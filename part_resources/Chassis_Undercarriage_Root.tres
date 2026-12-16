@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://bqc5n2e2ykr12"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_xtwkd"]
+
+[resource]
+script = ExtResource("1_xtwkd")
+part_id = "Chassis_Undercarriage_Root"
+display_name = "Chassis_Undercarriage_Root"
+slot_category = "Chassis_Undercarriage_Root"

@@ -1,67 +1,66 @@
 extends Node
 
+# ==============================================================================
+# WorldRoadMath.gd (v6 - Pure Math & Detection Autoload: /root/WorldRoadMath)
+# Zero Physics | Zero Nodes | Zero _process() | Pre-built Chunk Friendly
+# ==============================================================================
+
 @export var world_seed: int = 104729
 
 @export_group("Start Flat Floor (Spawn Safe Zone)")
-@export var start_flat_radius: float = 110.0          # Starting area bilkul flat floor (m)
-@export var start_flat_blend: float = 140.0           # Flat floor se hills tak smooth transition (m)
+@export var start_flat_radius: float = 110.0
+@export var start_flat_blend: float = 120.0
 @export var start_floor_height: float = 0.0
 
-@export_group("Highway Curves (Smooth Desert Highway)")
-@export var road_half_width: float = 5.2              # ~10.4m chauda desert highway
-@export var road_shoulder: float = 8.5                # Road ke dono taraf flat dirt shoulder
-@export var curve_amplitude: float = 85.0             # Mod kitna door left/right jayega
-@export_range(0.3, 1.8) var curve_tightness: float = 0.65
+@export_group("Highway Curves (DBH Sweeping Desert Highway)")
+@export var road_half_width: float = 11.5
+@export var road_shoulder: float = 15.0
+@export var curve_amplitude: float = 115.0
+@export_range(0.3, 1.8) var curve_tightness: float = 0.72
 
 @export_group("Highway Utaran-Chadan (DBH Smooth Hills)")
-@export var road_hill_amplitude: float = 16.0         # Hills ki unchai
-@export var road_hill_frequency: float = 0.0024       # Kam value = hills door-door aur smooth aayenge
+@export var road_hill_amplitude: float = 14.0
+@export var road_hill_frequency: float = 0.0020
 
-@export_group("Indian Death Road Potholes & Off-Road Gadhe")
-@export var enable_bumps_and_pits: bool = true
-@export var road_bump_amplitude: float = 0.24         # Poore road par tooti sadak ka ubad-khabad
-@export var pothole_depth: float = 0.26               # Chhote gadhon ki gehrai (0.20 - 0.35 best for Van)
-@export var pothole_frequency: float = 0.22           # High = har kuch meter par chhote gadhe
-@export_range(0.05, 0.70) var pothole_rarity: float = 0.26  # Kam = zyada gadhe (death road feel)
-@export var desert_ubad_khabad: float = 1.85          # Off-road desert ka uneven bumpy feel
-@export var desert_pit_depth: float = 3.2             # Off-road desert ke gehre gadhe (craters)
-@export var desert_pit_frequency: float = 0.028       # Gadhon ka size (0.02 = bade, 0.04 = chhote)
-@export_range(0.1, 0.75) var desert_pit_rarity: float = 0.36 # Kam = desert mein zyada gadhe
+@export_group("Open-World Desert Plains (Drivable Dunes)")
+@export var plains_blend_width: float = 36.0
+@export var plains_amplitude: float = 3.6
 
-@export_group("Open-World Desert Plains (Drivable)")
-@export var plains_blend_width: float = 34.0
-@export var plains_amplitude: float = 3.2
+@export_group("Distant Flat-Topped Mesas (DBH Red Rock Plateaus)")
+@export var enable_mesas: bool = true
+@export var mesa_start_distance: float = 95.0
+@export var mesa_fade_width: float = 70.0
+@export var mesa_height: float = 28.0
+@export_range(0.05, 0.65) var mesa_rarity: float = 0.24
 
-@export_group("Distant Flat-Topped Mesas (Door ke Pahad)")
-@export var mesa_start_distance: float = 85.0
-@export var mesa_fade_width: float = 75.0
-@export var mesa_height: float = 16.0
-@export var mesa_rarity: float = 0.24
+@export_group("Endless Natural Desert Hills")
+@export var enable_natural_hills: bool = true
+@export var terrain_hill_amplitude: float = 20.0
+@export var terrain_mountain_amplitude: float = 42.0
+@export var terrain_ridge_amplitude: float = 20.0
+@export var terrain_detail_amplitude: float = 1.8
+@export var terrain_road_flat_width: float = 28.0
+@export var terrain_hill_full_width: float = 108.0
+@export var terrain_mountain_start: float = 175.0
+@export var terrain_mountain_blend: float = 160.0
 
-@export_group("Inbuilt Roadside Street Lights (Optimized)")
-@export var enable_roadside_lights: bool = true
-@export var light_pole_spacing: float = 220.0         # Bahut door-door ek-ek pole (meters)
-@export var light_pole_edge_offset: float = 1.35      # Road ke kinare se bahar ki doori
-@export var max_active_night_lights: int = 2          # Mobile GPU lock: sirf sabse paas wale 2 poles light denge
-@export var light_range: float = 28.0
-@export var light_energy: float = 3.4
-@export var light_color: Color = Color(1.0, 0.76, 0.42) # Realistic warm highway streetlight
-
-# LiveWorldGenerator se auto-sync hone wale settings
-var chunk_size: float = 140.0
-var roadside_loot_interval: int = 4
-var poi_road_side_offset: float = 22.0
-var poi_flat_radius: float = 18.0
+var chunk_size: float = 128.0
+var roadside_loot_interval: int = 3
+var poi_road_side_offset: float = 24.0
+var poi_flat_radius: float = 20.0
 var poi_blend_width: float = 16.0
-var offroad_poi_chance: float = 0.22
+var offroad_poi_chance: float = 0.10
+
+const MAX_ROADSIDE_CACHE: int = 128
+const MAX_OFFROAD_CACHE: int = 256
 
 var _road_noise := FastNoiseLite.new()
 var _hill_noise := FastNoiseLite.new()
 var _plains_noise := FastNoiseLite.new()
 var _mesa_noise := FastNoiseLite.new()
-var _road_pit_noise := FastNoiseLite.new()
-var _rough_noise := FastNoiseLite.new()
-var _pit_noise := FastNoiseLite.new()
+var _macro_terrain_noise := FastNoiseLite.new()
+var _mountain_terrain_noise := FastNoiseLite.new()
+var _ridge_terrain_noise := FastNoiseLite.new()
 
 var _origin_road_x: float = 0.0
 var _origin_road_y: float = 0.0
@@ -69,24 +68,15 @@ var _origin_road_y: float = 0.0
 var _roadside_poi_cache: Dictionary = {}
 var _offroad_poi_cache: Dictionary = {}
 
-# Inbuilt Light Pole Pool & Shared Meshes (Zero memory leak, fast mobile batching)
-var _light_poles: Dictionary = {}                     # { pole_idx: Dictionary }
-var _pole_mesh: CylinderMesh = null
-var _arm_mesh: BoxMesh = null
-var _head_mesh: BoxMesh = null
-var _bulb_mesh: BoxMesh = null
-var _pole_shape: CylinderShape3D = null
-var _pole_mat: StandardMaterial3D = null
-var _bulb_mat: StandardMaterial3D = null
-var _light_update_timer: float = 0.0
-var _day_night_node: Node = null
-var _sun_node: DirectionalLight3D = null
-
 
 func _ready() -> void:
 	set_world_seed(world_seed)
-	if enable_roadside_lights:
-		_init_shared_light_assets()
+	set_process(false)
+	set_physics_process(false)
+
+
+func set_seed(new_seed: int) -> void:
+	set_world_seed(new_seed)
 
 
 func configure_world(
@@ -113,58 +103,61 @@ func configure_world(
 
 	_roadside_poi_cache.clear()
 	_offroad_poi_cache.clear()
-	_clear_all_light_poles()
 
 
 func set_world_seed(new_seed: int) -> void:
 	world_seed = new_seed
 	_roadside_poi_cache.clear()
 	_offroad_poi_cache.clear()
-	_clear_all_light_poles()
 
 	_road_noise.seed = world_seed
 	_road_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	_road_noise.frequency = 0.0026 * curve_tightness
-	_road_noise.fractal_octaves = 2
+	_road_noise.frequency = 0.0024 * curve_tightness
+	_road_noise.fractal_octaves = 1
 
-	# Long-wavelength smooth hills (DBH style)
 	_hill_noise.seed = world_seed + 3571
 	_hill_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	_hill_noise.frequency = road_hill_frequency * 0.65
-	_hill_noise.fractal_octaves = 2
+	_hill_noise.fractal_octaves = 1
 
 	_plains_noise.seed = world_seed + 7919
 	_plains_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	_plains_noise.frequency = 0.0045
-	_plains_noise.fractal_octaves = 2
+	_plains_noise.fractal_octaves = 1
 
 	_mesa_noise.seed = world_seed + 15485
 	_mesa_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	_mesa_noise.frequency = 0.0022
-	_mesa_noise.fractal_octaves = 2
+	_mesa_noise.fractal_octaves = 1
 
-	# Indian Death Road small potholes & broken tarmac noise
-	_road_pit_noise.seed = world_seed + 22473
-	_road_pit_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	_road_pit_noise.frequency = pothole_frequency
-	_road_pit_noise.fractal_octaves = 2
+	_macro_terrain_noise.seed = world_seed + 61001
+	_macro_terrain_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	_macro_terrain_noise.frequency = 0.00165
+	_macro_terrain_noise.fractal_octaves = 2
+	_macro_terrain_noise.fractal_lacunarity = 2.0
+	_macro_terrain_noise.fractal_gain = 0.48
 
-	# Desert off-road ubad-khabad bumps
-	_rough_noise.seed = world_seed + 31337
-	_rough_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	_rough_noise.frequency = 0.022
-	_rough_noise.fractal_octaves = 2
+	_mountain_terrain_noise.seed = world_seed + 61013
+	_mountain_terrain_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	_mountain_terrain_noise.frequency = 0.0034
+	_mountain_terrain_noise.fractal_octaves = 1
 
-	# Desert craters / gadhe
-	_pit_noise.seed = world_seed + 44917
-	_pit_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	_pit_noise.frequency = desert_pit_frequency
-	_pit_noise.fractal_octaves = 1
+	_ridge_terrain_noise.seed = world_seed + 61027
+	_ridge_terrain_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	_ridge_terrain_noise.frequency = 0.0052
+	_ridge_terrain_noise.fractal_octaves = 1
 
-	_origin_road_x = 0.0
-	_origin_road_y = 0.0
 	_origin_road_x = _raw_road_x(0.0)
 	_origin_road_y = _raw_road_y(0.0)
+
+
+func _trim_cache(cache: Dictionary, max_size: int) -> void:
+	if cache.size() < max_size:
+		return
+	var to_remove := max_size >> 1
+	var keys := cache.keys()
+	for i in range(mini(to_remove, keys.size())):
+		cache.erase(keys[i])
 
 
 func _get_start_blend(radial_dist: float) -> float:
@@ -173,52 +166,33 @@ func _get_start_blend(radial_dist: float) -> float:
 	return smoothstep(start_flat_radius, start_flat_radius + maxf(start_flat_blend, 1.0), radial_dist)
 
 
+func get_cliff_side(wz: float) -> float:
+	return 1.0 if sin(wz * 0.0028 + float(world_seed % 17)) >= 0.0 else -1.0
+
+
 func _raw_road_x(wz: float) -> float:
 	var f: float = curve_tightness
-	var big_bend: float = sin(wz * 0.0042 * f) * curve_amplitude
-	var s_bend: float = sin(wz * 0.0105 * f + 0.85) * (curve_amplitude * 0.32)
-	var rand_bend: float = _road_noise.get_noise_1d(wz) * (curve_amplitude * 0.95)
+	var big_bend: float = sin(wz * 0.0038 * f) * curve_amplitude
+	var s_bend: float = sin(wz * 0.0092 * f + 0.85) * (curve_amplitude * 0.34)
+	var rand_bend: float = _road_noise.get_noise_1d(wz) * (curve_amplitude * 0.78)
 	return big_bend + s_bend + rand_bend
 
 
 func _raw_road_y(wz: float) -> float:
 	var f: float = road_hill_frequency
 	var big_hill: float = sin(wz * f) * road_hill_amplitude
-	var rand_hill: float = _hill_noise.get_noise_1d(wz) * (road_hill_amplitude * 0.85)
-	var gentle_roll: float = sin(wz * (f * 1.45) + 1.2) * (road_hill_amplitude * 0.14)
-	var y: float = big_hill + rand_hill + gentle_roll
-
-	# Indian Death Road: poore road par chhote-chhote lagataar gadhe + broken asphalt bumps
-	if enable_bumps_and_pits:
-		# 1. Broken road surface micro-undulations (suspension constant rattle)
-		var washboard: float = sin(wz * 0.42) * (road_bump_amplitude * 0.35) + cos(wz * 0.95 + 0.7) * (road_bump_amplitude * 0.22)
-
-		# 2. Chhote-chhote potholes (2 overlapping noise layers taaki har kuch meter par gadhe aayein)
-		var n1: float = _road_pit_noise.get_noise_1d(wz)
-		var n2: float = _road_pit_noise.get_noise_1d(wz * 2.15 + 311.0)
-
-		var pit1: float = smoothstep(pothole_rarity, pothole_rarity + 0.24, n1)
-		var pit2: float = smoothstep(pothole_rarity + 0.05, pothole_rarity + 0.28, n2)
-		var small_potholes: float = maxf(pit1, pit2 * 0.82) * pothole_depth
-
-		y += washboard + (n1 * road_bump_amplitude * 0.43) - small_potholes
-
-	return y
+	var rand_hill: float = _hill_noise.get_noise_1d(wz) * (road_hill_amplitude * 0.78)
+	return big_hill + rand_hill
 
 
 func get_road_x(wz: float) -> float:
-	var raw_x: float = _raw_road_x(wz) - _origin_road_x
-	if start_flat_radius > 0.0:
-		var t: float = smoothstep(start_flat_radius * 0.5, start_flat_radius + maxf(start_flat_blend * 0.6, 1.0), absf(wz))
-		return raw_x * t
-	return raw_x
+	var st := _get_start_blend(absf(wz))
+	return (_raw_road_x(wz) - _origin_road_x) * st
 
 
 func get_road_y(wz: float) -> float:
-	var rx: float = get_road_x(wz)
-	var raw_y: float = _raw_road_y(wz) - _origin_road_y
-	var st: float = _get_start_blend(Vector2(rx, wz).length())
-	return lerpf(start_floor_height, raw_y, st)
+	var st := _get_start_blend(absf(wz))
+	return lerpf(start_floor_height, start_floor_height + (_raw_road_y(wz) - _origin_road_y), st)
 
 
 func get_road_point(wz: float) -> Vector3:
@@ -226,8 +200,8 @@ func get_road_point(wz: float) -> Vector3:
 
 
 func get_road_tangent(wz: float) -> Vector3:
-	var p1 := get_road_point(wz - 1.5)
-	var p2 := get_road_point(wz + 1.5)
+	var p1 := get_road_point(wz - 2.0)
+	var p2 := get_road_point(wz + 2.0)
 	return (p2 - p1).normalized()
 
 
@@ -237,27 +211,38 @@ func get_road_right(wz: float) -> Vector3:
 
 
 func _get_perp_road_info(wx: float, wz: float) -> Vector2:
-	var rx: float = get_road_x(wz)
-	var dx: float = wx - rx
-	var m: float = (get_road_x(wz + 1.5) - get_road_x(wz - 1.5)) / 3.0
-	var inv_len_sq: float = 1.0 / (1.0 + m * m)
-	var perp_dist: float = absf(dx) * sqrt(inv_len_sq)
-	var proj_z: float = wz + clampf(dx * m * inv_len_sq, -28.0, 28.0)
-	return Vector2(perp_dist, proj_z)
+	var best_z := wz
+	var best_d2 := INF
+	for step_i in range(-4, 5):
+		var cz := wz + float(step_i) * 18.0
+		var rx := get_road_x(cz)
+		var dx := wx - rx
+		var dz := wz - cz
+		var d2 := dx * dx + dz * dz
+		if d2 < best_d2:
+			best_d2 = d2
+			best_z = cz
+	var rx0 := get_road_x(best_z)
+	var dx0 := wx - rx0
+	var slope := (get_road_x(best_z + 2.0) - get_road_x(best_z - 2.0)) * 0.25
+	var denom := 1.0 + slope * slope
+	var closest_z := clampf(best_z + (dx0 * slope) / denom, best_z - 24.0, best_z + 24.0)
+	var rx1 := get_road_x(closest_z)
+	var dx1 := wx - rx1
+	var dz1 := wz - closest_z
+	return Vector2(sqrt(dx1 * dx1 + dz1 * dz1), closest_z)
 
 
 func world_to_chunk(wx: float, wz: float) -> Vector2i:
-	var half: float = chunk_size * 0.5
 	return Vector2i(
-		floori((wx + half) / chunk_size),
-		floori((wz + half) / chunk_size)
+		int(floor(wx / chunk_size)),
+		int(floor(wz / chunk_size))
 	)
 
 
 func get_road_chunk_x(cz: int) -> int:
-	var center_z: float = float(cz) * chunk_size
-	var half: float = chunk_size * 0.5
-	return floori((get_road_x(center_z) + half) / chunk_size)
+	var center_z: float = (float(cz) + 0.5) * chunk_size
+	return int(floor(get_road_x(center_z) / chunk_size))
 
 
 func _hash_int(a: int, b: int) -> int:
@@ -267,19 +252,15 @@ func _hash_int(a: int, b: int) -> int:
 	return absi(h)
 
 
-# ==========================================
-# DETERMINISTIC POI DATA (ROADSIDE + OFF-ROAD)
-# ==========================================
-
 func get_roadside_poi(cz: int) -> Dictionary:
+	if roadside_loot_interval <= 0:
+		return { "valid": false }
 	if _roadside_poi_cache.has(cz):
 		return _roadside_poi_cache[cz]
 
 	var data := { "valid": false }
-	var pz: float = float(cz) * chunk_size
-	var outside_start: bool = absf(pz) > (start_flat_radius + 30.0)
-
-	if roadside_loot_interval > 0 and cz != 0 and outside_start and (absi(cz) % roadside_loot_interval == 0):
+	var pz: float = (float(cz) + 0.5) * chunk_size
+	if cz != 0 and absf(pz) > (start_flat_radius + 25.0) and (absi(cz) % roadside_loot_interval == 0):
 		var h: int = _hash_int(cz, 9137)
 		var side: float = -1.0 if (h % 2 == 0) else 1.0
 
@@ -290,42 +271,42 @@ func get_roadside_poi(cz: int) -> Dictionary:
 		poi_pos.y = road_pt.y
 
 		var to_road: Vector3 = -right_v * side
-		var yaw: float = atan2(-to_road.x, -to_road.z)
-		var half: float = chunk_size * 0.5
-		var owner_cx: int = floori((poi_pos.x + half) / chunk_size)
+		var yaw: float = atan2(to_road.x, to_road.z)
+		var owner_cx: int = int(floor(poi_pos.x / chunk_size))
 
 		data = {
 			"valid": true,
 			"pos": poi_pos,
 			"yaw": yaw,
 			"owner_cx": owner_cx,
+			"owner_cz": cz,
+			"side": side,
 			"variant_hash": h >> 3,
 			"flat_radius": poi_flat_radius
 		}
 
-	if _roadside_poi_cache.size() > 2000:
-		_roadside_poi_cache.clear()
+	_trim_cache(_roadside_poi_cache, MAX_ROADSIDE_CACHE)
 	_roadside_poi_cache[cz] = data
 	return data
 
 
 func get_offroad_poi(cx: int, cz: int) -> Dictionary:
+	if offroad_poi_chance <= 0.0:
+		return { "valid": false }
 	var key := Vector2i(cx, cz)
 	if _offroad_poi_cache.has(key):
 		return _offroad_poi_cache[key]
 
 	var data := { "valid": false }
-	if offroad_poi_chance > 0.0 and not (cx == 0 and cz == 0):
-		var center_x: float = float(cx) * chunk_size
-		var center_z: float = float(cz) * chunk_size
-		if Vector2(center_x, center_z).length() > (start_flat_radius + 35.0):
+	if not (cx == 0 and cz == 0):
+		var center_x: float = (float(cx) + 0.5) * chunk_size
+		var center_z: float = (float(cz) + 0.5) * chunk_size
+		if (center_x * center_x + center_z * center_z) > pow(start_flat_radius + 40.0, 2.0):
 			var dist_from_road: float = _get_perp_road_info(center_x, center_z).x
-			var safe_road_gap: float = road_half_width + road_shoulder + poi_road_side_offset + poi_flat_radius + 18.0
-
+			var safe_road_gap: float = road_half_width + road_shoulder + poi_road_side_offset + poi_flat_radius + 16.0
 			if dist_from_road > safe_road_gap:
 				var h: int = _hash_int(cx, cz)
-				var chance_roll: float = float(h % 1000) / 1000.0
-				if chance_roll < offroad_poi_chance:
+				if (float(h % 1000) / 1000.0) < offroad_poi_chance:
 					if _mesa_noise.get_noise_2d(center_x, center_z) < mesa_rarity:
 						var base_y: float = _get_base_terrain_height(center_x, center_z)
 						var yaw: float = float((h >> 4) % 360) * (PI / 180.0)
@@ -337,357 +318,142 @@ func get_offroad_poi(cx: int, cz: int) -> Dictionary:
 							"flat_radius": poi_flat_radius
 						}
 
-	if _offroad_poi_cache.size() > 3000:
-		_offroad_poi_cache.clear()
+	_trim_cache(_offroad_poi_cache, MAX_OFFROAD_CACHE)
 	_offroad_poi_cache[key] = data
 	return data
 
 
-# ==========================================
-# 3-ZONE OPEN-WORLD DESERT TERRAIN + UBAD-KHABAD & GADHE
-# ==========================================
-
 func _get_base_terrain_height(wx: float, wz: float) -> float:
 	var info: Vector2 = _get_perp_road_info(wx, wz)
 	var dist: float = info.x
-	var ry_raw: float = _raw_road_y(info.y) - _origin_road_y
-	var flat_limit: float = road_half_width + road_shoulder
-	var h: float = ry_raw
+	var road_z: float = info.y
+	var h: float = get_road_y(road_z)
 
-	# Road ke toote kinare (broken edge) + off-road desert gadhe
-	if enable_bumps_and_pits and dist > (road_half_width + 0.6):
-		# Road ke bilkul kinare (edge) par chhote broken-road drops
-		var edge_t: float = smoothstep(road_half_width + 0.6, road_half_width + 3.2, dist)
-		var offroad_t: float = smoothstep(road_half_width + 2.5, flat_limit + 12.0, dist)
+	var road_lock_width := road_half_width + 4.5
+	if dist <= road_lock_width:
+		var road_exact_y := get_road_y(wz)
+		var edge_t := smoothstep(road_half_width + 0.5, road_lock_width, dist)
+		return lerpf(road_exact_y, h, edge_t)
 
-		var edge_pothole: float = smoothstep(0.15, 0.55, _road_pit_noise.get_noise_2d(wx * 1.4, wz * 1.4)) * (pothole_depth * 1.35)
-		h -= edge_pothole * edge_t * (1.0 - offroad_t)
+	if enable_natural_hills:
+		if dist > terrain_road_flat_width:
+			var hill_t: float = smoothstep(terrain_road_flat_width, terrain_hill_full_width, dist)
+			var macro_n: float = _macro_terrain_noise.get_noise_2d(wx, wz)
+			var natural_height: float = macro_n * terrain_hill_amplitude
 
-		# 1. Ubad-khabad bumpy ground
-		var rough_h: float = _rough_noise.get_noise_2d(wx, wz) * desert_ubad_khabad
+			if dist > terrain_mountain_start:
+				var mid_n: float = _mountain_terrain_noise.get_noise_2d(wx, wz)
+				var ridge_n: float = _ridge_terrain_noise.get_noise_2d(wx, wz)
+				var ridge_shape: float = 1.0 - absf(ridge_n)
+				ridge_shape *= ridge_shape
+				var mountain_mask: float = smoothstep(terrain_mountain_start, terrain_mountain_start + terrain_mountain_blend, dist)
+				var mountain_mass: float = maxf(0.0, mid_n + macro_n * 0.42 + 0.12)
+				natural_height += (mountain_mass * terrain_mountain_amplitude + ridge_shape * terrain_ridge_amplitude) * mountain_mask
 
-		# 2. Bowl-shaped desert gadhe / craters (neeche dhasne wale)
-		var pit_raw: float = _pit_noise.get_noise_2d(wx, wz)
-		var pit_mask: float = smoothstep(desert_pit_rarity, desert_pit_rarity + 0.34, pit_raw)
-		var pit_drop: float = pit_mask * desert_pit_depth
+			h += natural_height * hill_t
+	else:
+		var plains_t: float = smoothstep(road_half_width + road_shoulder, road_half_width + road_shoulder + plains_blend_width, dist)
+		if plains_t > 0.001:
+			h += _plains_noise.get_noise_2d(wx, wz) * plains_amplitude * plains_t
 
-		h += (rough_h - pit_drop) * offroad_t
+	if enable_mesas and dist > mesa_start_distance:
+		var mn: float = _mesa_noise.get_noise_2d(wx, wz)
+		if mn > mesa_rarity:
+			var mesa_dist_t: float = smoothstep(mesa_start_distance, mesa_start_distance + mesa_fade_width, dist)
+			var plateau: float = smoothstep(mesa_rarity, mesa_rarity + 0.18, mn)
+			h += plateau * mesa_height * mesa_dist_t
 
-	# Zone 2: Wide open drivable desert plains
-	if dist > flat_limit:
-		var plains_t: float = smoothstep(flat_limit, flat_limit + plains_blend_width, dist)
-		var soft_dune: float = _plains_noise.get_noise_2d(wx, wz) * plains_amplitude
-		h += soft_dune * plains_t
-
-		# Zone 3: Distant flat-topped desert mesas (road se 85m+ door)
-		if dist > mesa_start_distance:
-			var mesa_mask: float = smoothstep(mesa_start_distance, mesa_start_distance + mesa_fade_width, dist)
-			var raw_m: float = _mesa_noise.get_noise_2d(wx, wz)
-			var plateau: float = smoothstep(mesa_rarity, mesa_rarity + 0.24, raw_m)
-			var top_detail: float = _plains_noise.get_noise_2d(wx * 1.8, wz * 1.8) * 1.2
-			h += (plateau * mesa_height + plateau * top_detail) * mesa_mask
-
-	# Start flat zone blend (Spawn area bilkul flat aur safe rahega)
-	var st: float = _get_start_blend(Vector2(wx, wz).length())
-	return lerpf(start_floor_height, h, st)
+	var st: float = _get_start_blend(sqrt(wx * wx + wz * wz))
+	var road_blend := 1.0 - smoothstep(road_half_width, road_half_width + 5.0, dist)
+	var eff_st := maxf(st, road_blend)
+	return lerpf(start_floor_height, h, eff_st)
 
 
 func get_terrain_height(wx: float, wz: float) -> float:
 	var h: float = _get_base_terrain_height(wx, wz)
+	var blend_w: float = maxf(poi_blend_width, 4.0)
 	var coord: Vector2i = world_to_chunk(wx, wz)
 
-	var r_poi: Dictionary = get_roadside_poi(coord.y)
-	if r_poi.valid:
-		var p: Vector3 = r_poi.pos
-		var d: float = Vector2(wx - p.x, wz - p.z).length()
-		var fr: float = r_poi.flat_radius
-		if d < fr + poi_blend_width:
-			if d <= fr:
-				return p.y
-			var bt: float = smoothstep(fr, fr + poi_blend_width, d)
-			h = lerpf(p.y, h, bt)
+	if roadside_loot_interval > 0:
+		for dz in range(-1, 2):
+			var r_poi: Dictionary = get_roadside_poi(coord.y + dz)
+			if r_poi.valid:
+				var p: Vector3 = r_poi.pos
+				var fr: float = float(r_poi.flat_radius)
+				var max_r: float = fr + blend_w
+				var dx: float = wx - p.x
+				var dz_d: float = wz - p.z
+				var d2: float = dx * dx + dz_d * dz_d
+				if d2 < max_r * max_r:
+					var t: float = 1.0 - smoothstep(fr, max_r, sqrt(d2))
+					h = lerpf(h, p.y, t)
 
-	var o_poi: Dictionary = get_offroad_poi(coord.x, coord.y)
-	if o_poi.valid:
-		var p2: Vector3 = o_poi.pos
-		var d2: float = Vector2(wx - p2.x, wz - p2.z).length()
-		var fr2: float = o_poi.flat_radius
-		if d2 < fr2 + poi_blend_width:
-			if d2 <= fr2:
-				return p2.y
-			var bt2: float = smoothstep(fr2, fr2 + poi_blend_width, d2)
-			h = lerpf(p2.y, h, bt2)
+	if offroad_poi_chance > 0.0:
+		for dz2 in range(-1, 2):
+			for dx2 in range(-1, 2):
+				var o_poi: Dictionary = get_offroad_poi(coord.x + dx2, coord.y + dz2)
+				if o_poi.valid:
+					var p2: Vector3 = o_poi.pos
+					var fr2: float = float(o_poi.flat_radius)
+					var max_r2: float = fr2 + blend_w
+					var dx_o: float = wx - p2.x
+					var dz_o: float = wz - p2.z
+					var d2_o: float = dx_o * dx_o + dz_o * dz_o
+					if d2_o < max_r2 * max_r2:
+						var t2: float = 1.0 - smoothstep(fr2, max_r2, sqrt(d2_o))
+						h = lerpf(h, p2.y, t2)
 
 	return h
 
 
 func get_terrain_normal(wx: float, wz: float) -> Vector3:
-	const EPS: float = 2.0
-	var hl: float = get_terrain_height(wx - EPS, wz)
-	var hr: float = get_terrain_height(wx + EPS, wz)
-	var hd: float = get_terrain_height(wx, wz - EPS)
-	var hu: float = get_terrain_height(wx, wz + EPS)
-	return Vector3(hl - hr, 2.0 * EPS, hd - hu).normalized()
+	var eps := 1.5
+	var hL := get_terrain_height(wx - eps, wz)
+	var hR := get_terrain_height(wx + eps, wz)
+	var hD := get_terrain_height(wx, wz - eps)
+	var hU := get_terrain_height(wx, wz + eps)
+	return Vector3(hL - hR, 2.0 * eps, hD - hU).normalized()
+
+
+func get_signed_road_distance(wx: float, wz: float) -> float:
+	var info := _get_perp_road_info(wx, wz)
+	var closest_z := info.y
+	var rx := get_road_x(closest_z)
+	var right_v := get_road_right(closest_z)
+	var delta := Vector3(wx - rx, 0.0, wz - closest_z)
+	var sign_v := 1.0 if delta.dot(right_v) >= 0.0 else -1.0
+	return info.x * sign_v
 
 
 func is_on_road(wx: float, wz: float, extra_margin: float = 3.0) -> bool:
-	return _get_perp_road_info(wx, wz).x <= (road_half_width + extra_margin)
+	var info := _get_perp_road_info(wx, wz)
+	return info.x <= (road_half_width + extra_margin)
 
 
 func is_in_poi_zone(wx: float, wz: float, extra_margin: float = 4.0) -> bool:
 	var coord: Vector2i = world_to_chunk(wx, wz)
 
-	var r_poi: Dictionary = get_roadside_poi(coord.y)
-	if r_poi.valid:
-		var p: Vector3 = r_poi.pos
-		if Vector2(wx - p.x, wz - p.z).length() <= (r_poi.flat_radius + extra_margin):
-			return true
+	if roadside_loot_interval > 0:
+		for dz in range(-1, 2):
+			var r_poi: Dictionary = get_roadside_poi(coord.y + dz)
+			if r_poi.valid:
+				var p: Vector3 = r_poi.pos
+				var lim: float = float(r_poi.flat_radius) + extra_margin
+				var dx: float = wx - p.x
+				var dz_d: float = wz - p.z
+				if (dx * dx + dz_d * dz_d) <= (lim * lim):
+					return true
 
-	var o_poi: Dictionary = get_offroad_poi(coord.x, coord.y)
-	if o_poi.valid:
-		var p2: Vector3 = o_poi.pos
-		if Vector2(wx - p2.x, wz - p2.z).length() <= (o_poi.flat_radius + extra_margin):
-			return true
-
-	return false
-
-
-# ==========================================
-# INBUILT ROADSIDE LIGHT POLES (NIGHT-ONLY + MOBILE OPTIMIZED)
-# ==========================================
-
-func _init_shared_light_assets() -> void:
-	if _pole_mesh != null:
-		return
-
-	_pole_mesh = CylinderMesh.new()
-	_pole_mesh.top_radius = 0.065
-	_pole_mesh.bottom_radius = 0.11
-	_pole_mesh.height = 6.8
-	_pole_mesh.radial_segments = 6 # Ultra low-poly for mobile FPS
-
-	_arm_mesh = BoxMesh.new()
-	_arm_mesh.size = Vector3(1.65, 0.07, 0.07)
-
-	_head_mesh = BoxMesh.new()
-	_head_mesh.size = Vector3(0.46, 0.11, 0.22)
-
-	_bulb_mesh = BoxMesh.new()
-	_bulb_mesh.size = Vector3(0.36, 0.04, 0.15)
-
-	_pole_shape = CylinderShape3D.new()
-	_pole_shape.radius = 0.12
-	_pole_shape.height = 6.8
-
-	_pole_mat = StandardMaterial3D.new()
-	_pole_mat.albedo_color = Color(0.24, 0.25, 0.27)
-	_pole_mat.roughness = 0.78
-	_pole_mat.metallic = 0.45
-
-	_bulb_mat = StandardMaterial3D.new()
-	_bulb_mat.albedo_color = Color(0.95, 0.88, 0.75)
-	_bulb_mat.emission_enabled = true
-	_bulb_mat.emission = light_color
-	_bulb_mat.emission_energy_multiplier = 0.0
-
-
-func _clear_all_light_poles() -> void:
-	for idx in _light_poles.keys():
-		var entry: Dictionary = _light_poles[idx]
-		var root_node = entry.get("root")
-		if is_instance_valid(root_node):
-			root_node.queue_free()
-	_light_poles.clear()
-
-
-func _process(delta: float) -> void:
-	if not enable_roadside_lights or light_pole_spacing < 20.0:
-		return
-
-	# 4 Hz update: near-zero CPU cost while streaming poles smoothly
-	_light_update_timer -= delta
-	if _light_update_timer > 0.0:
-		return
-	_light_update_timer = 0.25
-
-	if _pole_mesh == null:
-		_init_shared_light_assets()
-
-	var tracker := _get_tracker_node()
-	var focus_z: float = tracker.global_position.z if is_instance_valid(tracker) else 0.0
-	var focus_pos: Vector3 = tracker.global_position if is_instance_valid(tracker) else Vector3.ZERO
-
-	var min_idx: int = floori((focus_z - 150.0) / light_pole_spacing)
-	var max_idx: int = ceili((focus_z + 320.0) / light_pole_spacing)
-
-	# 1. Door peeche chhoote poles delete karo
-	for idx in _light_poles.keys():
-		if idx < min_idx or idx > max_idx:
-			var old_root = _light_poles[idx].get("root")
-			if is_instance_valid(old_root):
-				old_root.queue_free()
-			_light_poles.erase(idx)
-
-	# 2. Aage wale poles spawn karo (start flat safe zone ke bahar)
-	for idx in range(min_idx, max_idx + 1):
-		if idx == 0 or _light_poles.has(idx):
-			continue
-		var wz: float = float(idx) * light_pole_spacing
-		if absf(wz) <= (start_flat_radius + 25.0):
-			continue
-		_light_poles[idx] = _spawn_light_pole(idx, wz)
-
-	# 3. Night check + Light Pooling (sirf sabse paas wale poles ki SpotLight ON hogi)
-	var night_now := _check_is_night()
-	if _bulb_mat != null:
-		_bulb_mat.emission = light_color
-		_bulb_mat.emission_energy_multiplier = 3.2 if night_now else 0.0
-
-	var nearest_list: Array[Dictionary] = []
-	for idx in _light_poles.keys():
-		var entry: Dictionary = _light_poles[idx]
-		var spot: SpotLight3D = entry.get("spot") as SpotLight3D
-		if not is_instance_valid(spot):
-			continue
-		if not night_now:
-			spot.visible = false
-			continue
-		var root_n: Node3D = entry.get("root") as Node3D
-		var d_sq: float = root_n.global_position.distance_squared_to(focus_pos)
-		if d_sq <= (190.0 * 190.0):
-			nearest_list.append({ "d_sq": d_sq, "spot": spot })
-		else:
-			spot.visible = false
-
-	if night_now and not nearest_list.is_empty():
-		nearest_list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-			return float(a["d_sq"]) < float(b["d_sq"])
-		)
-		for i in range(nearest_list.size()):
-			var sp: SpotLight3D = nearest_list[i]["spot"] as SpotLight3D
-			sp.light_color = light_color
-			sp.light_energy = light_energy
-			sp.spot_range = light_range
-			sp.visible = (i < max_active_night_lights)
-
-
-func _spawn_light_pole(pole_idx: int, wz: float) -> Dictionary:
-	var h: int = _hash_int(pole_idx, 5501)
-	var side: float = -1.0 if (h % 2 == 0) else 1.0
-
-	var road_pt: Vector3 = get_road_point(wz)
-	var right_v: Vector3 = get_road_right(wz)
-	var offset: float = road_half_width + light_pole_edge_offset
-	var pole_pos: Vector3 = road_pt + right_v * (side * offset)
-	pole_pos.y = get_terrain_height(pole_pos.x, pole_pos.z)
-
-	# Agar is jagah POI building hai toh pole ko 28m aage shift kar do
-	if is_in_poi_zone(pole_pos.x, pole_pos.z, 6.0):
-		wz += 28.0
-		road_pt = get_road_point(wz)
-		right_v = get_road_right(wz)
-		pole_pos = road_pt + right_v * (side * offset)
-		pole_pos.y = get_terrain_height(pole_pos.x, pole_pos.z)
-
-	var root := Node3D.new()
-	root.name = "RoadLightPole_%d" % pole_idx
-	add_child(root)
-	root.global_position = pole_pos
-
-	# Arm ko road ke andar ki taraf point karo (-side * right_v)
-	var inward_dir: Vector3 = (-right_v * side).normalized()
-	var yaw: float = atan2(inward_dir.z, inward_dir.x)
-	root.rotation = Vector3(0.0, -yaw, 0.0)
-
-	# 1. Vertical Pole Mesh
-	var pole_mi := MeshInstance3D.new()
-	pole_mi.mesh = _pole_mesh
-	pole_mi.material_override = _pole_mat
-	pole_mi.position = Vector3(0.0, 3.3, 0.0)
-	pole_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(pole_mi)
-
-	# 2. Overhang Arm (+X local direction points onto road)
-	var arm_mi := MeshInstance3D.new()
-	arm_mi.mesh = _arm_mesh
-	arm_mi.material_override = _pole_mat
-	arm_mi.position = Vector3(0.78, 6.62, 0.0)
-	arm_mi.rotation_degrees = Vector3(0.0, 0.0, 8.0)
-	arm_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(arm_mi)
-
-	# 3. Lamp Head + Glowing Bulb
-	var head_mi := MeshInstance3D.new()
-	head_mi.mesh = _head_mesh
-	head_mi.material_override = _pole_mat
-	head_mi.position = Vector3(1.52, 6.72, 0.0)
-	head_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(head_mi)
-
-	var bulb_mi := MeshInstance3D.new()
-	bulb_mi.mesh = _bulb_mesh
-	bulb_mi.material_override = _bulb_mat
-	bulb_mi.position = Vector3(1.52, 6.65, 0.0)
-	bulb_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(bulb_mi)
-
-	# 4. Physical Pole Collider
-	var sb := StaticBody3D.new()
-	sb.collision_layer = 1
-	sb.collision_mask = 0
-	var cs := CollisionShape3D.new()
-	cs.shape = _pole_shape
-	cs.position = Vector3(0.0, 3.3, 0.0)
-	sb.add_child(cs)
-	root.add_child(sb)
-
-	# 5. Shadowless Mobile-Friendly SpotLight3D (sirf raat mein paas aane par ON hoga)
-	var spot := SpotLight3D.new()
-	spot.position = Vector3(1.52, 6.55, 0.0)
-	spot.rotation_degrees = Vector3(-84.0, -90.0, 0.0) # Road surface ki taraf neeche shine karega
-	spot.light_color = light_color
-	spot.light_energy = light_energy
-	spot.spot_range = light_range
-	spot.spot_angle = 58.0
-	spot.spot_attenuation = 1.35
-	spot.shadow_enabled = false
-	spot.visible = false
-	root.add_child(spot)
-
-	return {
-		"root": root,
-		"spot": spot
-	}
-
-
-func _get_tracker_node() -> Node3D:
-	var tree := get_tree()
-	if tree == null:
-		return null
-	var p := tree.get_first_node_in_group("P") as Node3D
-	if is_instance_valid(p):
-		return p
-	return tree.get_first_node_in_group("vehicle") as Node3D
-
-
-func _check_is_night() -> bool:
-	var root := get_tree().current_scene if get_tree() != null else null
-	if root == null:
-		return false
-
-	if not is_instance_valid(_day_night_node):
-		for ch in root.find_children("*", "Node", true, false):
-			if ch.has_method("is_night"):
-				_day_night_node = ch
-				break
-
-	if is_instance_valid(_day_night_node):
-		return bool(_day_night_node.call("is_night"))
-
-	if not is_instance_valid(_sun_node):
-		_sun_node = root.find_child("*DirectionalLight3D*", true, false) as DirectionalLight3D
-
-	if is_instance_valid(_sun_node):
-		return _sun_node.light_energy < 0.35
+	if offroad_poi_chance > 0.0:
+		for dz2 in range(-1, 2):
+			for dx2 in range(-1, 2):
+				var o_poi: Dictionary = get_offroad_poi(coord.x + dx2, coord.y + dz2)
+				if o_poi.valid:
+					var p2: Vector3 = o_poi.pos
+					var lim2: float = float(o_poi.flat_radius) + extra_margin
+					var dx_o: float = wx - p2.x
+					var dz_o: float = wz - p2.z
+					if (dx_o * dx_o + dz_o * dz_o) <= (lim2 * lim2):
+						return true
 
 	return false

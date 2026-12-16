@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://db73o1ek2kh22"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_jnvad"]
+
+[resource]
+script = ExtResource("1_jnvad")
+part_id = "Part_Dashboard_Root"
+display_name = "Part_Dashboard_Root"
+slot_category = "Part_Dashboard_Root"

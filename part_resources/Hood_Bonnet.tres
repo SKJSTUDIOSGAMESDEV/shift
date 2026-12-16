@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://ccveulp3wx0ry"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_3nfsk"]
+
+[resource]
+script = ExtResource("1_3nfsk")
+part_id = "Hood_Bonnet"
+display_name = "Hood_Bonnet"
+slot_category = "Hood_Bonnet"
+is_openable = true
+hinge_axis = Vector3(1, 0, 0)

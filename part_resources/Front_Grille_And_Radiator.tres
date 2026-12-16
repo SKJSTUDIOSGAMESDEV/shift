@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://ba74q284jrd2u"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_ywkgs"]
+
+[resource]
+script = ExtResource("1_ywkgs")
+part_id = "Front_Grille_And_Radiator"
+display_name = "Front_Grille_And_Radiator"
+slot_category = "Front_Grille_And_Radiator"

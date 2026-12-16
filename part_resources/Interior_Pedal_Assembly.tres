@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://8njs8pqjek83"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_phv6b"]
+
+[resource]
+script = ExtResource("1_phv6b")
+part_id = "Interior_Pedal_Assembly"
+display_name = "Interior_Pedal_Assembly"
+slot_category = "Interior_Pedal_Assembly"

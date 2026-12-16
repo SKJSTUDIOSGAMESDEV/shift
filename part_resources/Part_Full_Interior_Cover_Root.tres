@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://h3sl5lvn14eb"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_wtuu2"]
+
+[resource]
+script = ExtResource("1_wtuu2")
+part_id = "Part_Full_Interior_Cover_Root"
+display_name = "Part_Full_Interior_Cover_Root"
+slot_category = "Part_Full_Interior_Cover_Root"

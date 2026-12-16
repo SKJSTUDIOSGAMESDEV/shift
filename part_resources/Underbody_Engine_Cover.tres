@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://cr2im2g8bkdai"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_vydgq"]
+
+[resource]
+script = ExtResource("1_vydgq")
+part_id = "Underbody_Engine_Cover"
+display_name = "Underbody_Engine_Cover"
+slot_category = "Underbody_Engine_Cover"

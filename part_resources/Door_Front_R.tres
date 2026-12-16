@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://b0e7jfmyhct70"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_2drn2"]
+
+[resource]
+script = ExtResource("1_2drn2")
+part_id = "Door_Front_R"
+display_name = "Door_Front_R"
+slot_category = "Door_Front_R"
+is_openable = true

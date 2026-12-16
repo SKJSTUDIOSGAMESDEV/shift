@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://bve23jmxe0ua5"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_dtwrx"]
+
+[resource]
+script = ExtResource("1_dtwrx")
+part_id = "Running_Boards_LR"
+display_name = "Running_Boards_LR"
+slot_category = "Running_Boards_LR"

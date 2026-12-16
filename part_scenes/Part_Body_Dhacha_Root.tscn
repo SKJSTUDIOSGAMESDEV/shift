@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://bet1vf03s5bgf"]
+
+[ext_resource type="Script" uid="uid://cjt2jcb3qip5e" path="res://upgrade_tools_for_inde/dbh_part.gd" id="1_yr0ia"]
+[ext_resource type="Resource" uid="uid://fu2h4ektolow" path="res://part_resources/Part_Body_Dhacha_Root.tres" id="2_pwl1j"]
+
+[node name="Part_Body_Dhacha_Root" type="RigidBody3D" unique_id=523249139]
+script = ExtResource("1_yr0ia")
+part_data = ExtResource("2_pwl1j")
+part_name = "Part_Body_Dhacha_Root"
+
+[node name="Part_Body_Dhacha_Root" type="Node3D" parent="." unique_id=1403964973]

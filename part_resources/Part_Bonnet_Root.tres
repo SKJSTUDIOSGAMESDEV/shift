@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://cl2dx326r1c6d"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_idg4o"]
+
+[resource]
+script = ExtResource("1_idg4o")
+part_id = "Part_Bonnet_Root"
+display_name = "Part_Bonnet_Root"
+slot_category = "Part_Bonnet_Root"
+is_openable = true
+hinge_axis = Vector3(1, 0, 0)
