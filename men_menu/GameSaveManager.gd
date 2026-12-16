@@ -622,9 +622,36 @@ func apply_pending_save_to_world() -> void:
 	var saved_parts = pending_load_data.get("world_parts", [])
 	if typeof(saved_parts) == TYPE_ARRAY and not saved_parts.is_empty():
 		var slot_map: Dictionary = {}
+		var mounted_slot_names: Dictionary = {}
 		if is_instance_valid(veh):
 			for sl in veh.find_children("*", "PartSlot", true, false):
 				slot_map[sl.name] = sl
+
+		# Pehle check karo kaunse slots save mein mounted hain
+		for raw_pt in saved_parts:
+			if typeof(raw_pt) != TYPE_DICTIONARY:
+				continue
+			var pdict_chk: Dictionary = raw_pt
+			if bool(pdict_chk.get("is_mounted", false)):
+				var sn_chk: String = str(pdict_chk.get("slot_name", ""))
+				if sn_chk != "":
+					mounted_slot_names[sn_chk] = true
+
+		# Jo slot save mein mounted NAHI hai, uska default scene part hata do (duplicate fix)
+		for s_key in slot_map.keys():
+			if not mounted_slot_names.has(s_key):
+				var empty_sl: PartSlot = slot_map[s_key]
+				if is_instance_valid(empty_sl.mounted_part):
+					empty_sl.mounted_part.queue_free()
+				empty_sl.mounted_part = null
+
+		# Purane loose SimpleParts bhi clear kar do taaki reload pe double na hon
+		for old_pt in tree.current_scene.find_children("*", "SimplePart", true, false):
+			if is_instance_valid(old_pt) and not old_pt.is_mounted:
+				old_pt.queue_free()
+
+		if is_instance_valid(veh) and veh.has_method("_refresh_parts"):
+			veh.call("_refresh_parts")
 
 		for raw_pt in saved_parts:
 			if typeof(raw_pt) != TYPE_DICTIONARY:

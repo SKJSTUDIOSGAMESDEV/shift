@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://fr15fconvtju"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_kisob"]
+
+[resource]
+script = ExtResource("1_kisob")
+part_id = "Wheel_RR"
+display_name = "Wheel_RR"
+slot_category = "Wheel_RR"

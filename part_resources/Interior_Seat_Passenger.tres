@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://bfb52adrxuqx2"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_w0cmt"]
+
+[resource]
+script = ExtResource("1_w0cmt")
+part_id = "Interior_Seat_Passenger"
+display_name = "Interior_Seat_Passenger"
+slot_category = "Interior_Seat_Passenger"

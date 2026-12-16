@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://drf72cuibvqdi"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_bhf8u"]
+
+[resource]
+script = ExtResource("1_bhf8u")
+part_id = "Interior_Floor_Carpet_Mats"
+display_name = "Interior_Floor_Carpet_Mats"
+slot_category = "Interior_Floor_Carpet_Mats"

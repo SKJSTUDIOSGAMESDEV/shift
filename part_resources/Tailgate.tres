@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://c1a2hake3wr1r"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_cxjo4"]
+
+[resource]
+script = ExtResource("1_cxjo4")
+part_id = "Tailgate"
+display_name = "Tailgate"
+slot_category = "Tailgate"

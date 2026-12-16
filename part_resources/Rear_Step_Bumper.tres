@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://s4f4bejaj6cv"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_wpgkh"]
+
+[resource]
+script = ExtResource("1_wpgkh")
+part_id = "Rear_Step_Bumper"
+display_name = "Rear_Step_Bumper"
+slot_category = "Rear_Step_Bumper"

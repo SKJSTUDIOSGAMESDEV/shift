@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://dwgpw22tj0b67"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_wgmw3"]
+
+[resource]
+script = ExtResource("1_wgmw3")
+part_id = "Interior_Pillars_And_Seatbelts"
+display_name = "Interior_Pillars_And_Seatbelts"
+slot_category = "Interior_Pillars_And_Seatbelts"

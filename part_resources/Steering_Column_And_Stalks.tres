@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://dyi1n622r3q0t"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_cpnd2"]
+
+[resource]
+script = ExtResource("1_cpnd2")
+part_id = "Steering_Column_And_Stalks"
+display_name = "Steering_Column_And_Stalks"
+slot_category = "Steering_Column_And_Stalks"

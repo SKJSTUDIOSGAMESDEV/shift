@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://cn5fbtw6o5gyu"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_dja2a"]
+
+[resource]
+script = ExtResource("1_dja2a")
+part_id = "Tail_Light_Assemblies_LR"
+display_name = "Tail_Light_Assemblies_LR"
+slot_category = "Tail_Light_Assemblies_LR"

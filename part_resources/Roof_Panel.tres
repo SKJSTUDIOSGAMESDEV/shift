@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://dcfxu13rw5sof"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_mb4s5"]
+
+[resource]
+script = ExtResource("1_mb4s5")
+part_id = "Roof_Panel"
+display_name = "Roof_Panel"
+slot_category = "Roof_Panel"

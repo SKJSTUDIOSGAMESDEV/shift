@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://b63oio51qyre4"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_53sec"]
+
+[resource]
+script = ExtResource("1_53sec")
+part_id = "Brake_Disc_FR"
+display_name = "Brake_Disc_FR"
+slot_category = "Brake_Disc_FR"

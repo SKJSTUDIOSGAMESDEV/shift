@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://oyhgmw5c1sag"]
+
+[ext_resource type="Script" uid="uid://bpqhsbok173fc" path="res://EndlessDesertWorld.gd" id="1_xnol2"]
+[ext_resource type="PackedScene" uid="uid://bsyuvbbypgksw" path="res://Player/player.scn" id="2_o28nt"]
+[ext_resource type="PackedScene" uid="uid://bo4t2l8tw63o7" path="res://new_pp/pickup.res" id="3_xnol2"]
+[ext_resource type="Script" uid="uid://dm3pohjmxfjd5" path="res://semple_item.gd" id="4_o28nt"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_o28nt"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_kufqm"]
+sky_material = SubResource("ProceduralSkyMaterial_o28nt")
+radiance_size = 0
+
+[sub_resource type="Environment" id="Environment_h7ngt"]
+background_mode = 2
+sky = SubResource("Sky_kufqm")
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.2
+glow_bloom = 1.0
+glow_hdr_threshold = 4.0
+glow_hdr_scale = 4.0
+glow_hdr_luminance_cap = 256.0
+
+[node name="my_world" type="Node3D" unique_id=1209088591]
+script = ExtResource("1_xnol2")
+enable_death_road_posts = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1841419882]
+environment = SubResource("Environment_h7ngt")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=840088944]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+
+[node name="Player" parent="." unique_id=690639768 instance=ExtResource("2_o28nt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0562506, 1.4582245, 0)
+
+[node name="pickup" parent="." unique_id=1865305196 instance=ExtResource("3_xnol2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7171392, 1.6635332, 0)
+
+[node name="SimpleItem" type="RigidBody3D" parent="." unique_id=1983173400]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6055657, 0)
+script = ExtResource("4_o28nt")
+item_type = 6
+item_name = "Repair Kit"
+max_amount = 100.0
+current_amount = 100.0
+use_step_amount = 90.0
+metadata/_custom_type_script = "uid://dm3pohjmxfjd5"

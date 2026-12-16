@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="VehiclePartData" format=3 uid="uid://de6ducrn4y8r1"]
+
+[ext_resource type="Script" uid="uid://dxghhvksf5jcy" path="res://upgrade_tools_for_inde/vehicle_part_data.gd" id="1_o1rde"]
+
+[resource]
+script = ExtResource("1_o1rde")
+part_id = "Interior_Center_Console"
+display_name = "Interior_Center_Console"
+slot_category = "Interior_Center_Console"
